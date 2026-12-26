@@ -77,3 +77,11 @@ node tools/preview.mjs
 - 目前為本機 `v001 · Beta` 首版，尚未建倉與部署 GitHub Pages（**嚴守單線解耦，待 GH 發布員排隊發布**）。
 - 數值求根／交點以二分法取樣，相切重根（偶數次不變號）偶爾需剛好落在取樣網格上才會偵測到；未來轉正打磨時可補極值距離判別與隱函數 `f(x,y)=0` marching squares。
 - 轉正式版前須依規範通過 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T14:33:04.271Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/graph-calc（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/graph-calc/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs graph-calc --sync --queue` 投遞至 `webApps` 待合批收錄。
