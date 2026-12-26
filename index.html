@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#2c5446">
+  <meta name="description" content="Graph Calc — offline 2D explicit, parametric and polar graphing calculator with animated sliders, intersections and definite integrals.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Graph Calc">
+  <meta property="og:description" content="Plot explicit, parametric and polar functions with animated sliders, intersections and definite integrals — offline and private.">
+  <title>Graph Calc</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./math-engine.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong id="appTitle">Graph Calc</strong>
+        <span class="ver-meta" dir="ltr"><small id="version"></small> <small class="author-tag">by TaiOne</small></span>
+      </div>
+      <div class="top-actions">
+        <button id="shareBtn" type="button" class="icon-btn" aria-label="Share">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="btn-label" data-text="share">Share</span>
+        </button>
+        <button id="help" type="button" class="icon-btn help-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main class="workspace" id="workspace">
+      <aside class="side-panel" id="sidePanel">
+        <nav class="panel-tabs" role="tablist">
+          <button id="tabExpr" type="button" role="tab" aria-selected="true" data-tab="expr" data-text="tabExpr">Expressions</button>
+          <button id="tabCalc" type="button" role="tab" aria-selected="false" data-tab="calc" data-text="tabCalc">Integral</button>
+          <button id="tabPresets" type="button" role="tab" aria-selected="false" data-tab="presets" data-text="tabPresets">Presets</button>
+        </nav>
+
+        <section id="panelExpr" class="tab-panel" role="tabpanel">
+          <div class="panel-toolbar">
+            <button id="addExprBtn" type="button" class="primary-btn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <span data-text="addExpr">Add expression</span>
+            </button>
+            <button id="keypadToggle" type="button" class="ghost-btn" aria-pressed="false" aria-label="Math keypad">f(x)</button>
+          </div>
+
+          <div id="exprList" class="expr-list" aria-live="polite"></div>
+
+          <div id="mathKeypad" class="math-keypad" hidden></div>
+
+          <div class="panel-footer">
+            <button id="exportPngBtn" type="button" class="subtle-btn" data-text="exportPng">Save graph PNG</button>
+            <button id="clearAllBtn" type="button" class="subtle-btn danger-subtle" data-text="clearAll">Clear all</button>
+          </div>
+        </section>
+
+        <section id="panelCalc" class="tab-panel" role="tabpanel" hidden>
+          <div class="calc-card">
+            <label class="toggle-row">
+              <input id="calcEnabled" type="checkbox">
+              <span data-text="calcEnable">Shade area on graph</span>
+            </label>
+            <label class="field-row">
+              <span data-text="calcFunc1">Function f(x)</span>
+              <select id="calcFunc1"></select>
+            </label>
+            <label class="field-row">
+              <span data-text="calcFunc2">Compare g(x) (optional)</span>
+              <select id="calcFunc2"></select>
+            </label>
+            <div class="bounds-row">
+              <label class="field-col">
+                <span data-text="calcLower">Lower a</span>
+                <input id="calcA" type="number" step="0.1" inputmode="decimal">
+              </label>
+              <button id="calcSwapBtn" type="button" class="icon-btn swap-btn" aria-label="Swap a ↔ b" title="Swap a ↔ b">⇄</button>
+              <label class="field-col">
+                <span data-text="calcUpper">Upper b</span>
+                <input id="calcB" type="number" step="0.1" inputmode="decimal">
+              </label>
+            </div>
+            <p id="calcEmptyMsg" class="muted-hint" data-text="calcNoCurve" hidden></p>
+            <div id="calcResults" class="calc-results">
+              <div class="result-row">
+                <div>
+                  <small data-text="calcSigned">Signed area</small>
+                  <output id="calcSignedVal" dir="ltr">—</output>
+                </div>
+                <button id="copySignedBtn" type="button" class="subtle-btn" data-text="copyResult">Copy value</button>
+              </div>
+              <div class="result-row">
+                <div>
+                  <small data-text="calcAbs">Total area</small>
+                  <output id="calcAbsVal" dir="ltr">—</output>
+                </div>
+                <button id="copyAbsBtn" type="button" class="subtle-btn" data-text="copyResult">Copy value</button>
+              </div>
+              <div class="result-row" id="calcArcRow">
+                <div>
+                  <small data-text="calcArc">Arc length</small>
+                  <output id="calcArcVal" dir="ltr">—</output>
+                </div>
+                <button id="copyArcBtn" type="button" class="subtle-btn" data-text="copyResult">Copy value</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="panelPresets" class="tab-panel" role="tabpanel" hidden>
+          <div id="presetList" class="preset-list"></div>
+        </section>
+      </aside>
+
+      <section class="graph-stage" id="graphStage">
+        <canvas id="graphCanvas" aria-label="Interactive coordinate graph"></canvas>
+
+        <button id="panelToggleBtn" type="button" class="float-btn panel-toggle-btn" aria-label="Toggle expression panel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM9 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </button>
+
+        <button id="pointReadout" type="button" class="point-readout" dir="ltr" hidden></button>
+
+        <div class="canvas-controls">
+          <button id="angleBtn" type="button" class="float-btn text-float" dir="ltr" aria-label="Switch radians or degrees">RAD</button>
+          <button id="gridBtn" type="button" class="float-btn active" aria-pressed="true" aria-label="Toggle grid">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M4 15h16M9 4v16M15 4v16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <button id="snapBtn" type="button" class="float-btn active" aria-pressed="true" aria-label="Toggle key points &amp; intersections">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          </button>
+          <button id="zoomInBtn" type="button" class="float-btn" aria-label="Zoom in">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <button id="zoomOutBtn" type="button" class="float-btn" aria-label="Zoom out">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <button id="resetViewBtn" type="button" class="float-btn" aria-label="Reset view">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7M4 4v4.7h4.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="fullGraphBtn" type="button" class="float-btn mobile-only" aria-label="Expand graph">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="pref-grid">
+      <label class="pref-item">
+        <span data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <label class="pref-item">
+        <span data-text="themeLabel">Appearance</span>
+        <select id="themeSelect" aria-label="Appearance">
+          <option value="auto" data-text="themeAuto">System</option>
+          <option value="light" data-text="themeLight">Paper Light</option>
+          <option value="dark" data-text="themeDark">Slate Dark</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="help-copy">
+      <p data-text="helpIntro"></p>
+      <p data-text="helpGestures"></p>
+      <p data-text="helpShortcuts"></p>
+      <p data-text="helpPrivacy"></p>
+    </div>
+
+    <div class="backup-block">
+      <h3 data-text="backupTitle">Data &amp; Export</h3>
+      <div class="backup-actions">
+        <button id="exportPngHelpBtn" type="button" class="subtle-btn" data-text="exportPng">Save graph PNG</button>
+        <button id="exportJsonBtn" type="button" class="subtle-btn" data-text="exportJson">Export JSON backup</button>
+        <button id="importJsonBtn" type="button" class="subtle-btn" data-text="importJson">Import JSON backup</button>
+        <input id="importJsonInput" type="file" accept=".json,application/json" hidden>
+      </div>
+    </div>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="graph-calc.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="viewMoreApps">View more apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=graph-calc&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button id="toastUndo" type="button" hidden>Undo</button>
+  </div>
+</body>
+</html>
