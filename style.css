@@ -22,18 +22,18 @@
 
 @media (max-width: 859px) {
   :root {
-    --top-gap: 40px;
+    --top-gap: 10px;
   }
   @supports (height: 1svh) {
     :root {
-      --top-gap: clamp(40px, 5svh, 56px);
+      --top-gap: clamp(8px, 1.4svh, 14px);
     }
   }
 }
 
 @media (max-height: 500px) {
   :root {
-    --top-gap: 28px;
+    --top-gap: 8px;
   }
 }
 
@@ -54,6 +54,10 @@
 
 * {
   box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 html,
@@ -1094,6 +1098,29 @@ pre {
 
 /* Mobile Layout (< 860px) */
 @media (max-width: 859px) {
+  .topbar {
+    padding-bottom: 6px;
+    gap: 8px;
+  }
+
+  .brand-group {
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow: hidden;
+  }
+
+  .brand-group strong {
+    font-size: 1rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ver-meta {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    gap: 4px;
+  }
+
   .btn-label {
     display: none;
   }
@@ -1104,15 +1131,21 @@ pre {
   }
 
   .graph-stage {
-    flex: 0 0 49%;
-    min-height: 260px;
+    flex: 0 0 38%;
+    min-height: 220px;
     border-bottom: 1px solid var(--line);
   }
 
   .side-panel {
-    flex: 1 1 51%;
+    flex: 1 1 62%;
     border-inline-end: 0;
-    padding: 8px max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    gap: 6px;
+    padding: 6px max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
+
+  .expr-list {
+    padding-bottom: 12px;
+    scroll-padding-bottom: 16px;
   }
 
   .panel-toggle-btn {
@@ -1122,15 +1155,21 @@ pre {
   .point-readout {
     inset-inline-start: 10px;
     top: 10px;
-    max-width: calc(100% - 70px);
+    max-width: calc(100% - 20px);
   }
 
   .canvas-controls {
-    inset-inline-end: 8px;
+    inset-inline: 8px;
     bottom: 8px;
-    gap: 5px;
-    display: grid;
-    grid-template-columns: repeat(2, 44px);
+    gap: 4px;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    flex-wrap: nowrap;
+  }
+
+  .canvas-controls .float-btn {
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
   }
 
   .mobile-only {

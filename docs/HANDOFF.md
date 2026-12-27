@@ -85,3 +85,9 @@ node tools/preview.mjs
 - **正式網址**：https://peterkuo.github.io/graph-calc/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs graph-calc --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## Wave 2 修繕紀錄（v002，2026-12-27）
+- 補齊 R105 全域 `[hidden] { display: none !important; }`。
+- 修正手機端（`< 860px`）版面配置：`.topbar` 單行與安全留白收斂（`95px → 63px`）、`.graph-stage` 調整為 `38%` 並把 `.canvas-controls` 浮動工具列從 2×4（高 191px 蓋右側曲線）改為貼底水平單列（高 44px，釋放曲線視野）。
+- 擴充手機 `.expr-list` 可用高度（`197px → 305px`）並補 `scroll-padding-bottom: 16px`，徹底消除固定底列遮擋滑桿播放鈕（`play-btn: ok=true`, `slider-range: ok=true`）。
+- 驗收：`tools/prepare-preview.mjs`（v002＋`offline.html`）、`tools/verify.mjs`（19/19 PASS）、`stability-lint.mjs graph-calc`（0 error / 0 warn）、`stability-smoke.mjs graph-calc`（8/8 gates PASS）。
