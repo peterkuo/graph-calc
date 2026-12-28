@@ -128,7 +128,11 @@
   if (!['auto', 'light', 'dark'].includes(themeMode)) themeMode = 'auto';
 
   let state = createDefaultState();
-  let nextSeq = 20;
+  let writeGraph;
+  let sharedGraph = false;
+  function newEntryId() {
+    return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2,9);
+  }
   let compiled = []; // parallel compiled info per entry
   let scope = {};    // live numeric parameter scope
   let keyPoints = []; // roots, extrema, intersections in view
@@ -169,6 +173,12 @@
     };
   }
 
+  function readBound(value) {
+    if (value == null || String(value).trim() === '') return null;
+    const n = Number(value);
+    return Number.isFinite(n) ? n : null;
+  }
+
   function sanitizeState(raw) {
     if (!raw || typeof raw !== 'object') return null;
     const entriesRaw = Array.isArray(raw.entries) ? raw.entries : (Array.isArray(raw.e) ? raw.e : null);
@@ -178,7 +188,8 @@
       const it = entriesRaw[i];
       if (!it || typeof it !== 'object') continue;
       const text = typeof it.text === 'string' ? it.text : (typeof it.t === 'string' ? it.t : '');
-      const id = (typeof it.id === 'string' && /^[A-Za-z0-9_-]{1,20}$/.test(it.id)) ? it.id : ('e' + (i + 1));
+      let id = (typeof it.id === 'string' && /^[A-Za-z0-9_-]{1,20}$/.test(it.id)) ? it.id : ('e' + (i + 1));
+      if (entries.some(item => item.id === id)) id = newEntryId();
       const colorIdx = Number.isInteger(it.colorIdx) ? Math.abs(it.colorIdx) % CURVE_COLORS.length
         : (Number.isInteger(it.c) ? Math.abs(it.c) % CURVE_COLORS.length : i % CURVE_COLORS.length);
       const entry = {
@@ -210,8 +221,8 @@
         enabled: Boolean(c.enabled || c.on),
         f1: typeof c.f1 === 'string' ? c.f1 : '',
         f2: typeof c.f2 === 'string' ? c.f2 : '',
-        a: Number.isFinite(Number(c.a)) ? Number(c.a) : 0,
-        b: Number.isFinite(Number(c.b)) ? Number(c.b) : 2
+        a: c.a === undefined ? 0 : readBound(c.a),
+        b: c.b === undefined ? 2 : readBound(c.b)
       }
     };
   }
@@ -222,13 +233,18 @@
     if (fromHash) {
       const parsed = sanitizeState(fromHash);
       if (parsed) {
-        if (location.protocol !== 'file:') {
-          const clean = new URL(location.href);
-          clean.hash = '';
-          try { history.replaceState(history.state, '', clean.href); } catch {}
-        }
+        // A shared graph has its own session history entry. Never overwrite the personal draft.
+        sharedGraph = true;
+        const clean = new URL(location.href);
+        clean.hash = '';
+        try { history.replaceState({ sharedGraph: parsed }, '', clean.href); } catch {}
         return parsed;
       }
+    }
+    const shared = sanitizeState(history.state?.sharedGraph);
+    if (shared) {
+      sharedGraph = true;
+      return shared;
     }
     // 2. Check browser storage
     const raw = safeGet(STORAGE_KEY);
@@ -244,8 +260,145 @@
     return createDefaultState();
   }
 
+  function mergeChanges(base, edited, latest, decide) {
+    const equal = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+    function merge(a, b, c, path) {
+      if (equal(a,b) || equal(b,c)) return c;
+      if (equal(a,c)) return b;
+      if ([a,b,c].every(v => v && typeof v === 'object' && !Array.isArray(v))) {
+        const output = { ...c };
+        for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+          if (k === '__proto__') continue;
+          const value = merge(a[k], b[k], c[k], path + '.' + k);
+          if (value === undefined) delete output[k];
+          else output[k] = value;
+        }
+        return output;
+      }
+      if ([a,b,c].every(v => Array.isArray(v) && v.every(r => r && r.id))) {
+        const index = rows => new Map(rows.map(r => [r.id, r]));
+        const old = index(a), local = index(b), result = index(c);
+        for (const id of new Set([...old.keys(), ...local.keys()])) {
+          const row = merge(old.get(id), local.get(id), result.get(id), path + '/' + id);
+          if (row === undefined) result.delete(id);
+          else result.set(id, row);
+        }
+        return [...result.values()];
+      }
+      return decide(path, c, b) ? b : c;
+    }
+    return merge(base, edited, latest, '');
+  }
+
+  function chooseChange(field, other, mine) {
+    const modal = el('storageConflict');
+    el('changeQuestion').textContent = tr('otherTab');
+    const describe = value => {
+      if (value === undefined) return tr('removeExpr');
+      if (value === null || value === '') return '—';
+      if (typeof value === 'object') return value.text || '—';
+      return String(value);
+    };
+    el('keepStored').textContent = '↗  ' + describe(other);
+    el('keepMine').textContent = '✎  ' + describe(mine);
+    modal.returnValue = '';
+    return new Promise(resolve => {
+      modal.addEventListener('close', () => resolve(modal.returnValue === 'mine'), { once: true });
+      modal.showModal();
+    });
+  }
+
+  function makeWriter(key, initial, decode, apply, empty, fits) {
+    let cursor = clone(initial);
+    let pending = 0;
+    let queue = Promise.resolve();
+    let saved = false;
+    try { saved = localStorage.getItem(key) !== null; } catch {}
+    // Different renderer processes can see cached storage even when the
+    // writer lock has changed hands. Detect sibling commits by revision.
+    let last = null;
+    window.addEventListener('storage', reconcile);
+    function reconcile(event) {
+      if (event.key !== key && event.key !== null) return;
+      if (!event.newValue) { last = null; return; }
+      if (!last || event.newValue !== localStorage.getItem(key)) return;
+      if (pending) {
+        setTimeout(() => reconcile(event), 35);
+        return;
+      }
+      try {
+        const incoming = JSON.parse(event.newValue);
+        const own = last;
+        last = null;
+        if (incoming.revision && incoming.revision !== own.id && incoming.parent === own.parent) {
+          writeChange(own.next, own.base);
+        }
+      } catch { /* Ignore malformed records from earlier versions. */ }
+    }
+    function writeChange(value, undoFrom) {
+      const base = undoFrom || cursor;
+      const next = clone(value);
+      cursor = next;
+      pending++;
+      async function commitChange() {
+        let accepted = next;
+        try {
+          // Yield to pending storage notifications before reading the shared record.
+          await new Promise(resolve => setTimeout(resolve, 12));
+          const raw = localStorage.getItem(key);
+          const current = raw ? decode(JSON.parse(raw)) : (saved ? empty() : base);
+          const choices = new Map();
+          for (;;) {
+            let question;
+            accepted = mergeChanges(base, next, current || base, (field, other, mine) => {
+              if (!choices.has(field)) question ??= [field, other, mine];
+              return choices.get(field);
+            });
+            if (!question) break;
+            choices.set(question[0], await chooseChange(...question));
+          }
+          if (!fits(accepted)) {
+            accepted = current || base;
+            showToast(tr('addExpr') + ' ≤ 30');
+          } else {
+            let stored = accepted;
+            if (!Array.isArray(accepted)) {
+              const parent = raw && JSON.parse(raw)?.revision || '';
+              const id = Date.now().toString(36) + Math.random().toString(36).slice(2);
+              last = { parent, id, base, next };
+              stored = { ...accepted, parent, revision: id };
+            }
+            localStorage.setItem(key, JSON.stringify(stored));
+            await new Promise(resolve => setTimeout(resolve, 12));
+            saved = true;
+          }
+        } catch { /* A restricted browser still supports in-memory edits. */ }
+        if (--pending === 0 && JSON.stringify(next) !== JSON.stringify(accepted)) {
+          cursor = clone(accepted);
+          apply(accepted);
+        }
+      }
+      // Serialize edits in one page too, including environments without Web Locks.
+      queue = queue.then(() => navigator.locks?.request
+        ? navigator.locks.request(key, commitChange).catch(() => commitChange())
+        : commitChange());
+    }
+    return writeChange;
+  }
+
   function persistState() {
-    safeSet(STORAGE_KEY, JSON.stringify(state));
+    if (sharedGraph) {
+      try { history.replaceState({ sharedGraph: state }, ''); } catch {}
+    } else writeGraph(state);
+  }
+
+  function applySavedGraph(incoming) {
+    state = incoming;
+    compileAll();
+    renderExpressions();
+    refreshIntegralSelectors();
+    syncCanvasToggles();
+    scheduleRender();
   }
 
   // Expose guards for site.js manual update check
@@ -472,7 +625,7 @@
 
     // Definite Integral Shaded Region (under curves)
     const { f1, f2, f1Entry } = getIntegralFuncs();
-    if (state.calc.enabled && f1 && Number.isFinite(state.calc.a) && Number.isFinite(state.calc.b)) {
+    if (state.calc.enabled && Number.isFinite(currentCalcValues.signed) && f1 && Number.isFinite(state.calc.a) && Number.isFinite(state.calc.b)) {
       const a = state.calc.a;
       const b = state.calc.b;
       const lo = Math.min(a, b);
@@ -729,6 +882,7 @@
       .filter(x => x.comp && x.comp.kind === 'explicit' && !x.comp.error);
 
     if (!explicits.length) {
+      clearIntegral(false);
       calcEmptyMsg.hidden = false;
       calcResultsEl.hidden = true;
       calcFunc1El.replaceChildren();
@@ -769,22 +923,26 @@
     computeIntegralReadouts();
   }
 
+  function clearIntegral(warn) {
+    currentCalcValues = { signed: NaN, abs: NaN, arc: NaN };
+    for (const node of [calcSignedVal, calcAbsVal, calcArcVal]) node.textContent = '—';
+    for (const id of ['copySignedBtn','copyAbsBtn','copyArcBtn']) el(id).disabled = true;
+    el('integralWarning').hidden = !warn;
+  }
+
   function computeIntegralReadouts() {
     const { f1, f2 } = getIntegralFuncs();
     const isDeg = state.angleUnit === 'deg';
-    const a = Number(state.calc.a);
-    const b = Number(state.calc.b);
-    if (!f1 || !Number.isFinite(a) || !Number.isFinite(b)) {
-      currentCalcValues = { signed: NaN, abs: NaN, arc: NaN };
-      calcSignedVal.textContent = '—';
-      calcAbsVal.textContent = '—';
-      calcArcVal.textContent = '—';
-      return;
-    }
+    const { a, b } = state.calc;
+    if (!f1 || !Number.isFinite(a) || !Number.isFinite(b)) return clearIntegral(Boolean(f1));
     const diff = x => f1.evalAt(x, scope, isDeg) - (f2 ? f2.evalAt(x, scope, isDeg) : 0);
     const absDiff = x => Math.abs(diff(x));
-    const signed = GraphMath.integrate(diff, a, b);
-    const absArea = GraphMath.integrate(absDiff, Math.min(a, b), Math.max(a, b));
+    const area = GraphMath.integralResult(diff, a, b);
+    if (!area.converged) return clearIntegral(true);
+    const total = GraphMath.integralResult(absDiff, Math.min(a, b), Math.max(a, b));
+    if (!total.converged) return clearIntegral(true);
+    const signed = area.value, absArea = total.value;
+    el('copySignedBtn').disabled = el('copyAbsBtn').disabled = false;
     let arc = NaN;
     if (!f2) {
       const arcFn = x => {
@@ -796,6 +954,8 @@
     } else {
       calcArcRow.hidden = true;
     }
+    el('copyArcBtn').disabled = !Number.isFinite(arc);
+    el('integralWarning').hidden = true;
     currentCalcValues = { signed, abs: absArea, arc };
     calcSignedVal.textContent = GraphMath.formatNumber(signed, 5);
     calcAbsVal.textContent = GraphMath.formatNumber(absArea, 5);
@@ -808,7 +968,7 @@
     const exists = state.entries.some((e, i) => compiled[i]?.kind === 'slider' && compiled[i]?.name === paramName);
     if (!exists && state.entries.length < 24) {
       state.entries.push({
-        id: 'e' + (nextSeq++),
+        id: newEntryId(),
         text: `${paramName} = 1`,
         visible: true,
         colorIdx: state.entries.length % CURVE_COLORS.length,
@@ -940,7 +1100,7 @@
         playingIds.delete(entry.id);
         state.entries = state.entries.filter(x => x.id !== entry.id);
         if (!state.entries.length) {
-          state.entries.push({ id: 'e' + (nextSeq++), text: '', visible: true, colorIdx: 0 });
+          state.entries.push({ id: newEntryId(), text: '', visible: true, colorIdx: 0 });
         }
         dirtyFlag = true;
         compileAll();
@@ -948,11 +1108,12 @@
         refreshIntegralSelectors();
         persistState();
         scheduleRender();
+        const removed = clone(state);
         showToast(tr('clearConfirm'), {
           duration: 3800,
           undoLabel: tr('undo'),
           onUndo: () => {
-            state = snapshot;
+            state = mergeChanges(removed, snapshot, state, () => false);
             compileAll();
             renderExpressions();
             refreshIntegralSelectors();
@@ -1257,7 +1418,7 @@
   }
 
   function hitIntegralHandle(pt) {
-    if (!state.calc.enabled) return null;
+    if (!state.calc.enabled || !Number.isFinite(currentCalcValues.signed)) return null;
     const { f1 } = getIntegralFuncs();
     if (!f1) return null;
     const oy = worldToScreenY(0);
@@ -1462,7 +1623,7 @@
   async function shareGraph() {
     const compact = {
       e: state.entries.map(en => {
-        const item = { t: en.text, v: en.visible ? 1 : 0, c: en.colorIdx };
+        const item = { id: en.id, t: en.text, v: en.visible ? 1 : 0, c: en.colorIdx };
         if (Number.isFinite(en.min)) item.min = en.min;
         if (Number.isFinite(en.max)) item.max = en.max;
         if (Number.isFinite(en.step)) item.step = en.step;
@@ -1665,12 +1826,13 @@
   el('tabPresets').onclick = () => switchTab('presets');
 
   el('addExprBtn').onclick = () => {
+    if (state.entries.length >= 30) return showToast(tr('addExpr') + ' ≤ 30');
     const usedColors = state.entries.map(e => e.colorIdx);
     let nextColor = state.entries.length % CURVE_COLORS.length;
     for (let c = 0; c < CURVE_COLORS.length; c++) {
       if (!usedColors.includes(c)) { nextColor = c; break; }
     }
-    const id = 'e' + (nextSeq++);
+    const id = newEntryId();
     state.entries.push({ id, text: '', visible: true, colorIdx: nextColor });
     dirtyFlag = true;
     compileAll();
@@ -1690,7 +1852,7 @@
     undoSnapshot = clone(state);
     playingIds.clear();
     selectedPoint = null;
-    state.entries = [{ id: 'e' + (nextSeq++), text: '', visible: true, colorIdx: 0 }];
+    state.entries = [{ id: newEntryId(), text: '', visible: true, colorIdx: 0 }];
     state.calc.enabled = false;
     dirtyFlag = true;
     compileAll();
@@ -1698,12 +1860,13 @@
     refreshIntegralSelectors();
     persistState();
     scheduleRender();
+    const cleared = clone(state);
     showToast(tr('clearConfirm'), {
       duration: 4200,
       undoLabel: tr('undo'),
       onUndo: () => {
         if (!undoSnapshot) return;
-        state = undoSnapshot;
+        state = mergeChanges(cleared, undoSnapshot, state, () => false);
         undoSnapshot = null;
         compileAll();
         renderExpressions();
@@ -1744,30 +1907,20 @@
     persistState();
     scheduleRender();
   };
-  calcAEl.oninput = () => {
-    const v = Number(calcAEl.value);
-    if (Number.isFinite(v)) {
-      state.calc.a = v;
+  for (const [input,key] of [[calcAEl,'a'],[calcBEl,'b']]) {
+    input.oninput = () => {
+      state.calc[key] = readBound(input.value);
       computeIntegralReadouts();
       persistState();
       scheduleRender();
-    }
-  };
-  calcBEl.oninput = () => {
-    const v = Number(calcBEl.value);
-    if (Number.isFinite(v)) {
-      state.calc.b = v;
-      computeIntegralReadouts();
-      persistState();
-      scheduleRender();
-    }
-  };
+    };
+  }
   el('calcSwapBtn').onclick = () => {
     const tmp = state.calc.a;
     state.calc.a = state.calc.b;
     state.calc.b = tmp;
-    calcAEl.value = String(state.calc.a);
-    calcBEl.value = String(state.calc.b);
+    calcAEl.value = String(state.calc.a ?? '');
+    calcBEl.value = String(state.calc.b ?? '');
     computeIntegralReadouts();
     persistState();
     scheduleRender();
@@ -1844,9 +1997,9 @@
       duration: 10000,
       undoLabel: tr('resetApp'),
       onUndo: () => {
-        safeRemove(STORAGE_KEY);
         playingIds.clear();
         state = createDefaultState();
+        persistState();
         compileAll();
         renderExpressions();
         refreshIntegralSelectors();
@@ -1868,13 +2021,11 @@
 
   // Boot
   state = loadInitialState();
-  for (const e of state.entries) {
-    const m = /^e(\d+)$/.exec(e.id);
-    if (m) nextSeq = Math.max(nextSeq, Number(m[1]) + 1);
-  }
   compileAll();
   buildKeypad();
   applyTheme();
   translate();
+  if (!sharedGraph) writeGraph = makeWriter(STORAGE_KEY, state, sanitizeState, applySavedGraph,
+    createDefaultState, value => value.entries.length <= 30);
   resizeCanvas();
 })();

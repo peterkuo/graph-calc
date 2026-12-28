@@ -93,7 +93,8 @@
               </label>
             </div>
             <p id="calcEmptyMsg" class="muted-hint" data-text="calcNoCurve" hidden></p>
-            <div id="calcResults" class="calc-results">
+            <p id="integralWarning" role="status" data-text="integralWarning" hidden></p>
+          <div id="calcResults" class="calc-results">
               <div class="result-row">
                 <div>
                   <small data-text="calcSigned">Signed area</small>
@@ -226,6 +227,14 @@
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
+  </dialog>
+
+  <dialog id="storageConflict" aria-labelledby="changeQuestion">
+    <form method="dialog">
+      <p id="changeQuestion" data-text="otherTab"></p>
+      <button type="submit" value="other" id="keepStored" autofocus></button>
+      <button type="submit" value="mine" id="keepMine"></button>
+    </form>
   </dialog>
 
   <div id="toast" popover="manual" role="status" aria-live="polite">

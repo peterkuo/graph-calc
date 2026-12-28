@@ -1198,3 +1198,29 @@ pre {
     scroll-behavior: auto !important;
   }
 }
+.canvas-controls .float-btn.active {
+  color: var(--surface);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+#storageConflict button { display: block; width: 100%; min-height: 44px; margin-block: 10px; overflow-wrap: anywhere; }
+#integralWarning { color: var(--danger); margin: 0; }
+#calcResults button:disabled { opacity: .5; cursor: default; }
+@media (orientation: landscape) and (max-height: 540px) {
+  .workspace:not(.mobile-full-graph):not(.panel-collapsed) {
+    display: grid;
+    grid-template-columns: clamp(280px, 41%, 356px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .workspace .side-panel { padding-block: 4px; gap: 4px; }
+  .workspace .graph-stage { min-height: 0; }
+  .workspace .tab-panel { overflow-y: auto; gap: 4px; }
+  .workspace .expr-list { min-height: 84px; }
+  .canvas-controls { flex-wrap: wrap; }
+}
+@media (max-width: 859px) and (orientation: portrait) {
+  .graph-stage { min-height: 180px; }
+  .expr-list { min-height: 84px; }
+  .tab-panel { overflow-y: auto; }
+  .canvas-controls { flex-wrap: wrap; }
+}

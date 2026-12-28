@@ -695,45 +695,46 @@ const GraphMath = (() => {
     const right = simpson(f, m, b);
     if (!Number.isFinite(left) || !Number.isFinite(right)) return NaN;
     const delta = left + right - whole;
-    if (depth <= 0 || Math.abs(delta) <= 15 * eps) {
+    if (Math.abs(delta) <= 15 * eps) {
       return left + right + delta / 15;
     }
+    if (depth <= 0 || m === a || m === b) return NaN;
     return (
       adaptiveSimpson(f, a, m, eps * 0.5, left, depth - 1) +
       adaptiveSimpson(f, m, b, eps * 0.5, right, depth - 1)
     );
   }
 
-  function integrate(f, a, b) {
-    if (!Number.isFinite(a) || !Number.isFinite(b)) return NaN;
-    if (a === b) return 0;
-    const sign = a > b ? -1 : 1;
-    const lo = Math.min(a, b);
-    const hi = Math.max(a, b);
-    const segs = 16;
-    const step = (hi - lo) / segs;
+  function integralResult(f, a, b) {
+    const unresolved = { converged: false, value: NaN };
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return unresolved;
+    if (a === b) return Number.isFinite(f(a)) ? { converged: true, value: 0 } : unresolved;
+    const lo = Math.min(a, b), hi = Math.max(a, b);
+    if (!Number.isFinite(hi - lo)) return unresolved;
+    // Each segment must converge independently. Never average across a pole
+    // or silently replace a non-finite endpoint by nearby finite samples.
+    const bounds = lo < 0 && hi > 0 ? [lo, 0, hi] : [lo, hi];
+    let budget = 50000;
+    const sample = x => --budget < 0 ? NaN : f(x);
     let total = 0;
-    for (let i = 0; i < segs; i++) {
-      const s0 = lo + i * step;
-      const s1 = s0 + step;
-      const w = simpson(f, s0, s1);
-      if (!Number.isFinite(w)) {
-        // Fallback: midpoint composite rule skipping singular point
-        const m = 64;
-        const dx = (s1 - s0) / m;
-        let part = 0;
-        let valid = 0;
-        for (let k = 0; k < m; k++) {
-          const val = f(s0 + (k + 0.5) * dx);
-          if (Number.isFinite(val)) { part += val * dx; valid++; }
-        }
-        if (valid < m * 0.8) return NaN;
+    for (let side = 1; side < bounds.length; side++) {
+      const start = bounds[side - 1], end = bounds[side];
+      let left = start;
+      for (let i = 1; i <= 16; i++) {
+        const right = i === 16 ? end : start + (end - start) * (i / 16);
+        const whole = simpson(sample, left, right);
+        if (!Number.isFinite(whole)) return unresolved;
+        const part = adaptiveSimpson(sample, left, right, 1e-8, whole, 24);
+        if (!Number.isFinite(part)) return unresolved;
         total += part;
-      } else {
-        total += adaptiveSimpson(f, s0, s1, 1e-8, w, 10);
+        left = right;
       }
     }
-    return sign * total;
+    return Number.isFinite(total) ? { converged: true, value: a > b ? -total : total } : unresolved;
+  }
+
+  function integrate(f, a, b) {
+    return integralResult(f, a, b).value;
   }
 
   function formatNumber(n, maxDecimals = 4) {
@@ -784,7 +785,7 @@ const GraphMath = (() => {
     findRoots,
     findExtrema,
     findIntersections,
-    integrate,
+    integrate, integralResult,
     formatNumber,
     encodeStateHash,
     decodeStateHash,

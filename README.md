@@ -2,7 +2,7 @@
 
 An interactive 2D graphing calculator for phones, tablets, and desktop browsers — 100% client-side, offline-ready, ad-free, and private.
 
-Live site (pending GitHub Pages deployment): `https://peterkuo.github.io/graph-calc/`
+[Open Graph Calc](https://peterkuo.github.io/graph-calc/)
 App directory: `https://peterkuo.github.io/webApps/`
 
 ## Features

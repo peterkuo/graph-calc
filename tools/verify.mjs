@@ -150,7 +150,7 @@ test('only a click checks for updates and work in progress prevents a reload', a
     const elements = {update:{}, updateStatus:{dataset:{}}, language:{addEventListener(){}},
       trash:{disabled:!busy}, undo:{disabled:true}};
     const document = {documentElement:{lang:'en'}, visibilityState:'visible',
-      getElementById:id => elements[id], querySelector:q => q==='[data-text="browserUpdates"]' ? hint : q==='dialog' ? {open:true} : null};
+      getElementById:id => elements[id], querySelector:q => q==='[data-text="browserUpdates"]' ? hint : q==='#helpDialog' ? {open:true} : null};
     const active = {postMessage(message,[port]) {
       assert.equal(message,'check-and-update');
       checks++;

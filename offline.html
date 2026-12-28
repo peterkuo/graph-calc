@@ -1212,6 +1212,32 @@ pre {
     scroll-behavior: auto !important;
   }
 }
+.canvas-controls .float-btn.active {
+  color: var(--surface);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+#storageConflict button { display: block; width: 100%; min-height: 44px; margin-block: 10px; overflow-wrap: anywhere; }
+#integralWarning { color: var(--danger); margin: 0; }
+#calcResults button:disabled { opacity: .5; cursor: default; }
+@media (orientation: landscape) and (max-height: 540px) {
+  .workspace:not(.mobile-full-graph):not(.panel-collapsed) {
+    display: grid;
+    grid-template-columns: clamp(280px, 41%, 356px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .workspace .side-panel { padding-block: 4px; gap: 4px; }
+  .workspace .graph-stage { min-height: 0; }
+  .workspace .tab-panel { overflow-y: auto; gap: 4px; }
+  .workspace .expr-list { min-height: 84px; }
+  .canvas-controls { flex-wrap: wrap; }
+}
+@media (max-width: 859px) and (orientation: portrait) {
+  .graph-stage { min-height: 180px; }
+  .expr-list { min-height: 84px; }
+  .tab-panel { overflow-y: auto; }
+  .canvas-controls { flex-wrap: wrap; }
+}
 </style>
 </head>
 <body>
@@ -1283,7 +1309,8 @@ pre {
               </label>
             </div>
             <p id="calcEmptyMsg" class="muted-hint" data-text="calcNoCurve" hidden></p>
-            <div id="calcResults" class="calc-results">
+            <p id="integralWarning" role="status" data-text="integralWarning" hidden></p>
+          <div id="calcResults" class="calc-results">
               <div class="result-row">
                 <div>
                   <small data-text="calcSigned">Signed area</small>
@@ -1418,12 +1445,20 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 
+  <dialog id="storageConflict" aria-labelledby="changeQuestion">
+    <form method="dialog">
+      <p id="changeQuestion" data-text="otherTab"></p>
+      <button type="submit" value="other" id="keepStored" autofocus></button>
+      <button type="submit" value="mine" id="keepMine"></button>
+    </form>
+  </dialog>
+
   <div id="toast" popover="manual" role="status" aria-live="polite">
     <span id="toastMsg"></span>
     <button id="toastUndo" type="button" hidden>Undo</button>
   </div>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -1474,7 +1509,7 @@ const UI_TEXT = {
     calcSigned: "Signed area",
     calcAbs: "Total area",
     calcArc: "Arc length",
-    calcNoCurve: "Add an explicit y = f(x) curve to calculate integrals.",
+    integralWarning: "Check both bounds and the curve. No reliable integral was found.", otherTab: "Another tab changed this field. Which value should be saved?", calcNoCurve: "Add an explicit y = f(x) curve to calculate integrals.",
     copyResult: "Copy value",
     copied: "Copied",
     pointRoot: "Root",
@@ -1570,7 +1605,7 @@ const UI_TEXT = {
     calcSigned: "淨面積（有號）",
     calcAbs: "絕對面積",
     calcArc: "弧長",
-    calcNoCurve: "請先新增一條顯式函數 y = f(x)。",
+    integralWarning: "請核對上下界與曲線，無法確認積分收斂。", otherTab: "另一分頁有修改，請選擇要保留的值。", calcNoCurve: "請先新增一條顯式函數 y = f(x)。",
     copyResult: "複製數值",
     copied: "已複製",
     pointRoot: "零點",
@@ -1666,7 +1701,7 @@ const UI_TEXT = {
     calcSigned: "净面积（有符号）",
     calcAbs: "绝对面积",
     calcArc: "弧长",
-    calcNoCurve: "请先新增一条显式函数 y = f(x)。",
+    integralWarning: "请核对上下限和曲线，无法确认积分收敛。", otherTab: "其他标签页有修改，请选择要保留的值。", calcNoCurve: "请先新增一条显式函数 y = f(x)。",
     copyResult: "复制数值",
     copied: "已复制",
     pointRoot: "零点",
@@ -1726,7 +1761,7 @@ const UI_TEXT = {
     toggleVisible: "表示切替", removeExpr: "削除", playSlider: "再生", pauseSlider: "一時停止", minLabel: "最小", maxLabel: "最大", stepLabel: "刻み", domainLabel: "範囲",
     calcTitle: "定積分", calcEnable: "面積を塗りつぶす", calcFunc1: "関数 f(x)", calcFunc2: "比較 g(x)", calcNone: "y = 0 (x軸)",
     calcLower: "下端 a", calcUpper: "上端 b", calcSigned: "符号付き面積", calcAbs: "絶対面積", calcArc: "弧長",
-    calcNoCurve: "y = f(x) の式を追加してください。", copyResult: "値をコピー", copied: "コピーしました",
+    integralWarning: "積分範囲と曲線を確認してください。収束を確認できません。", otherTab: "別のタブで変更されました。保存する値を選んでください。", calcNoCurve: "y = f(x) の式を追加してください。", copyResult: "値をコピー", copied: "コピーしました",
     pointRoot: "零点", pointExt: "極値", pointInt: "交点", pointTrace: "座標", slope: "f'(x)",
     presetWave: "正弦波と放物線", presetWaveDesc: "スライダーと交点", presetLissajous: "リサージュ曲線", presetLissajousDesc: "媒介変数アニメーション",
     presetRose: "正葉曲線", presetRoseDesc: "極座標 r = a cos(kθ)", presetArea: "曲線間の面積", presetAreaDesc: "定積分 ∫(f − g)dx",
@@ -1752,7 +1787,7 @@ const UI_TEXT = {
     toggleVisible: "표시 전환", removeExpr: "삭제", playSlider: "재생", pauseSlider: "일시정지", minLabel: "최소", maxLabel: "최대", stepLabel: "간격", domainLabel: "범위",
     calcTitle: "정적분", calcEnable: "넓이 색칠", calcFunc1: "함수 f(x)", calcFunc2: "비교 g(x)", calcNone: "y = 0 (x축)",
     calcLower: "하한 a", calcUpper: "상한 b", calcSigned: "부호 넓이", calcAbs: "절대 넓이", calcArc: "호의 길이",
-    calcNoCurve: "y = f(x) 함수를 추가하세요.", copyResult: "값 복사", copied: "복사됨",
+    integralWarning: "구간과 곡선을 확인하세요. 적분의 수렴을 확인할 수 없습니다.", otherTab: "다른 탭에서 변경되었습니다. 저장할 값을 선택하세요.", calcNoCurve: "y = f(x) 함수를 추가하세요.", copyResult: "값 복사", copied: "복사됨",
     pointRoot: "근", pointExt: "극값", pointInt: "교점", pointTrace: "좌표", slope: "f'(x)",
     presetWave: "사인파와 포물선", presetWaveDesc: "슬라이더와 교점", presetLissajous: "리사주 곡선", presetLissajousDesc: "매개변수 애니메이션",
     presetRose: "장미 곡선", presetRoseDesc: "극좌표 r = a cos(kθ)", presetArea: "두 곡선 사이 넓이", presetAreaDesc: "정적분 ∫(f − g)dx",
@@ -1778,7 +1813,7 @@ const UI_TEXT = {
     toggleVisible: "Mostrar/ocultar", removeExpr: "Eliminar", playSlider: "Animar", pauseSlider: "Pausar", minLabel: "Mín", maxLabel: "Máx", stepLabel: "Paso", domainLabel: "Dominio",
     calcTitle: "Integral definida", calcEnable: "Sombrear área", calcFunc1: "Función f(x)", calcFunc2: "Comparar g(x)", calcNone: "y = 0 (eje x)",
     calcLower: "Límite a", calcUpper: "Límite b", calcSigned: "Área neta", calcAbs: "Área total", calcArc: "Longitud de arco",
-    calcNoCurve: "Añade una curva y = f(x).", copyResult: "Copiar valor", copied: "Copiado",
+    integralWarning: "Revise los límites y la curva. No se pudo confirmar la convergencia.", otherTab: "Otra pestaña hizo cambios. Elija el valor que desea guardar.", calcNoCurve: "Añade una curva y = f(x).", copyResult: "Copiar valor", copied: "Copiado",
     pointRoot: "Raíz", pointExt: "Extremo", pointInt: "Intersección", pointTrace: "Punto", slope: "f'(x)",
     presetWave: "Onda y parábola", presetWaveDesc: "Deslizadores e intersecciones", presetLissajous: "Curva de Lissajous", presetLissajousDesc: "Paramétrica animada",
     presetRose: "Rosa polar", presetRoseDesc: "r = a cos(kθ)", presetArea: "Área entre curvas", presetAreaDesc: "∫(f − g)dx sombreada",
@@ -1804,7 +1839,7 @@ const UI_TEXT = {
     toggleVisible: "Mostrar/ocultar", removeExpr: "Remover", playSlider: "Animar", pauseSlider: "Pausar", minLabel: "Mín", maxLabel: "Máx", stepLabel: "Passo", domainLabel: "Domínio",
     calcTitle: "Integral definida", calcEnable: "Sombrear área", calcFunc1: "Função f(x)", calcFunc2: "Comparar g(x)", calcNone: "y = 0 (eixo x)",
     calcLower: "Limite a", calcUpper: "Limite b", calcSigned: "Área líquida", calcAbs: "Área total", calcArc: "Comprimento do arco",
-    calcNoCurve: "Adicione uma curva y = f(x).", copyResult: "Copiar valor", copied: "Copiado",
+    integralWarning: "Confira os limites e a curva. Convergência não confirmada.", otherTab: "Outra aba alterou o valor. Qual deseja salvar?", calcNoCurve: "Adicione uma curva y = f(x).", copyResult: "Copiar valor", copied: "Copiado",
     pointRoot: "Raiz", pointExt: "Extremo", pointInt: "Interseção", pointTrace: "Ponto", slope: "f'(x)",
     presetWave: "Onda e parábola", presetWaveDesc: "Controles e interseções", presetLissajous: "Curva de Lissajous", presetLissajousDesc: "Paramétrica animada",
     presetRose: "Rosa polar", presetRoseDesc: "r = a cos(kθ)", presetArea: "Área entre curvas", presetAreaDesc: "∫(f − g)dx sombreada",
@@ -1830,7 +1865,7 @@ const UI_TEXT = {
     toggleVisible: "Afficher/masquer", removeExpr: "Supprimer", playSlider: "Animer", pauseSlider: "Pause", minLabel: "Min", maxLabel: "Max", stepLabel: "Pas", domainLabel: "Domaine",
     calcTitle: "Intégrale définie", calcEnable: "Colorer l'aire", calcFunc1: "Fonction f(x)", calcFunc2: "Comparer g(x)", calcNone: "y = 0 (axe x)",
     calcLower: "Borne a", calcUpper: "Borne b", calcSigned: "Aire algébrique", calcAbs: "Aire absolue", calcArc: "Longueur d'arc",
-    calcNoCurve: "Ajoutez une courbe y = f(x).", copyResult: "Copier", copied: "Copié",
+    integralWarning: "Vérifiez les bornes et la courbe. Convergence non confirmée.", otherTab: "Une autre page a modifié cette valeur. Laquelle conserver ?", calcNoCurve: "Ajoutez une courbe y = f(x).", copyResult: "Copier", copied: "Copié",
     pointRoot: "Racine", pointExt: "Extremum", pointInt: "Intersection", pointTrace: "Point", slope: "f'(x)",
     presetWave: "Onde et parabole", presetWaveDesc: "Curseurs et intersections", presetLissajous: "Courbe de Lissajous", presetLissajousDesc: "Paramétrique animée",
     presetRose: "Rosace polaire", presetRoseDesc: "r = a cos(kθ)", presetArea: "Aire entre courbes", presetAreaDesc: "∫(f − g)dx",
@@ -1856,7 +1891,7 @@ const UI_TEXT = {
     toggleVisible: "Anzeigen/ausblenden", removeExpr: "Entfernen", playSlider: "Abspielen", pauseSlider: "Pause", minLabel: "Min", maxLabel: "Max", stepLabel: "Schritt", domainLabel: "Bereich",
     calcTitle: "Bestimmtes Integral", calcEnable: "Fläche schattieren", calcFunc1: "Funktion f(x)", calcFunc2: "Vergleich g(x)", calcNone: "y = 0 (x-Achse)",
     calcLower: "Grenze a", calcUpper: "Grenze b", calcSigned: "Gerichtete Fläche", calcAbs: "Gesamtfläche", calcArc: "Bogenlänge",
-    calcNoCurve: "Füge eine Funktion y = f(x) hinzu.", copyResult: "Kopieren", copied: "Kopiert",
+    integralWarning: "Grenzen und Kurve prüfen. Konvergenz unbestätigt.", otherTab: "In anderem Tab geändert. Welchen Wert speichern?", calcNoCurve: "Füge eine Funktion y = f(x) hinzu.", copyResult: "Kopieren", copied: "Kopiert",
     pointRoot: "Nullstelle", pointExt: "Extremum", pointInt: "Schnittpunkt", pointTrace: "Punkt", slope: "f'(x)",
     presetWave: "Welle & Parabel", presetWaveDesc: "Schieberegler & Schnittpunkte", presetLissajous: "Lissajous-Kurve", presetLissajousDesc: "Parameterkurve",
     presetRose: "Polare Rose", presetRoseDesc: "r = a cos(kθ)", presetArea: "Fläche zwischen Kurven", presetAreaDesc: "∫(f − g)dx",
@@ -1882,7 +1917,7 @@ const UI_TEXT = {
     toggleVisible: "Mostra/nascondi", removeExpr: "Rimuovi", playSlider: "Anima", pauseSlider: "Pausa", minLabel: "Min", maxLabel: "Max", stepLabel: "Passo", domainLabel: "Dominio",
     calcTitle: "Integrale definito", calcEnable: "Evidenzia area", calcFunc1: "Funzione f(x)", calcFunc2: "Confronta g(x)", calcNone: "y = 0 (asse x)",
     calcLower: "Estremo a", calcUpper: "Estremo b", calcSigned: "Area con segno", calcAbs: "Area totale", calcArc: "Lunghezza arco",
-    calcNoCurve: "Aggiungi una curva y = f(x).", copyResult: "Copia", copied: "Copiato",
+    integralWarning: "Controlla gli estremi e la curva. Convergenza non confermata.", otherTab: "Modificato in altra scheda. Quale valore salvare?", calcNoCurve: "Aggiungi una curva y = f(x).", copyResult: "Copia", copied: "Copiato",
     pointRoot: "Radice", pointExt: "Estremo", pointInt: "Intersezione", pointTrace: "Punto", slope: "f'(x)",
     presetWave: "Onda e parabola", presetWaveDesc: "Cursori e intersezioni", presetLissajous: "Curva di Lissajous", presetLissajousDesc: "Parametrica animata",
     presetRose: "Rosa polare", presetRoseDesc: "r = a cos(kθ)", presetArea: "Area tra curve", presetAreaDesc: "∫(f − g)dx",
@@ -1908,7 +1943,7 @@ const UI_TEXT = {
     toggleVisible: "Показать/скрыть", removeExpr: "Удалить", playSlider: "Пуск", pauseSlider: "Пауза", minLabel: "Мин", maxLabel: "Макс", stepLabel: "Шаг", domainLabel: "Интервал",
     calcTitle: "Определённый интеграл", calcEnable: "Закрасить площадь", calcFunc1: "Функция f(x)", calcFunc2: "Сравнить g(x)", calcNone: "y = 0 (ось x)",
     calcLower: "Предел a", calcUpper: "Предел b", calcSigned: "Площадь со знаком", calcAbs: "Общая площадь", calcArc: "Длина дуги",
-    calcNoCurve: "Добавьте функцию y = f(x).", copyResult: "Копировать", copied: "Скопировано",
+    integralWarning: "Проверьте границы и график. Сходимость не подтверждена.", otherTab: "Другая вкладка изменила данные. Что сохранить?", calcNoCurve: "Добавьте функцию y = f(x).", copyResult: "Копировать", copied: "Скопировано",
     pointRoot: "Корень", pointExt: "Экстремум", pointInt: "Пересечение", pointTrace: "Точка", slope: "f'(x)",
     presetWave: "Волна и парабола", presetWaveDesc: "Ползунки и пересечения", presetLissajous: "Кривая Лиссажу", presetLissajousDesc: "Параметрическая",
     presetRose: "Полярная роза", presetRoseDesc: "r = a cos(kθ)", presetArea: "Площадь между кривыми", presetAreaDesc: "∫(f − g)dx",
@@ -1934,7 +1969,7 @@ const UI_TEXT = {
     toggleVisible: "Göster/gizle", removeExpr: "Sil", playSlider: "Oynat", pauseSlider: "Duraklat", minLabel: "Min", maxLabel: "Maks", stepLabel: "Adım", domainLabel: "Aralık",
     calcTitle: "Belirli integral", calcEnable: "Alanı gölgelendir", calcFunc1: "Fonksiyon f(x)", calcFunc2: "Karşılaştır g(x)", calcNone: "y = 0 (x ekseni)",
     calcLower: "Alt sınır a", calcUpper: "Üst sınır b", calcSigned: "İşaretli alan", calcAbs: "Toplam alan", calcArc: "Yay uzunluğu",
-    calcNoCurve: "y = f(x) ekleyin.", copyResult: "Kopyala", copied: "Kopyalandı",
+    integralWarning: "Sınırları ve eğriyi kontrol edin. Yakınsama doğrulanamadı.", otherTab: "Başka sekmede değişti. Hangi değer kaydedilsin?", calcNoCurve: "y = f(x) ekleyin.", copyResult: "Kopyala", copied: "Kopyalandı",
     pointRoot: "Kök", pointExt: "Ekstremum", pointInt: "Kesişim", pointTrace: "Nokta", slope: "f'(x)",
     presetWave: "Dalga ve parabol", presetWaveDesc: "Kaydırıcı ve kesişim", presetLissajous: "Lissajous eğrisi", presetLissajousDesc: "Parametrik",
     presetRose: "Kutupsal gül", presetRoseDesc: "r = a cos(kθ)", presetArea: "Eğriler arası alan", presetAreaDesc: "∫(f − g)dx",
@@ -1960,7 +1995,7 @@ const UI_TEXT = {
     toggleVisible: "إظهار/إخفاء", removeExpr: "حذف", playSlider: "تشغيل", pauseSlider: "إيقاف", minLabel: "أدنى", maxLabel: "أعلى", stepLabel: "خطوة", domainLabel: "المجال",
     calcTitle: "التكامل المحدد", calcEnable: "تظليل المساحة", calcFunc1: "الدالة f(x)", calcFunc2: "مقارنة g(x)", calcNone: "y = 0",
     calcLower: "الحد الأدنى a", calcUpper: "الحد الأعلى b", calcSigned: "المساحة الصافية", calcAbs: "المساحة الكلية", calcArc: "طول القوس",
-    calcNoCurve: "أضف دالة y = f(x) أولاً.", copyResult: "نسخ", copied: "تم النسخ",
+    integralWarning: "تحقق من الحدود والمنحنى. تعذر تأكيد التقارب.", otherTab: "تغيير في تبويب آخر. اختر القيمة للحفظ.", calcNoCurve: "أضف دالة y = f(x) أولاً.", copyResult: "نسخ", copied: "تم النسخ",
     pointRoot: "جذر", pointExt: "قيمة قصوى", pointInt: "تقاطع", pointTrace: "نقطة", slope: "f'(x)",
     presetWave: "موجة وقطع مكافئ", presetWaveDesc: "أشرطة تمرير وتقاطعات", presetLissajous: "منحنى ليساجو", presetLissajousDesc: "وسيطي متحرك",
     presetRose: "وردة قطبية", presetRoseDesc: "r = a cos(kθ)", presetArea: "المساحة بين منحنيين", presetAreaDesc: "∫(f − g)dx",
@@ -1986,7 +2021,7 @@ const UI_TEXT = {
     toggleVisible: "दिखाएँ/छुपाएँ", removeExpr: "हटाएँ", playSlider: "चलाएँ", pauseSlider: "रोकें", minLabel: "न्यूनतम", maxLabel: "अधिकतम", stepLabel: "कदम", domainLabel: "डोमेन",
     calcTitle: "निश्चित समाकलन", calcEnable: "क्षेत्र रंगें", calcFunc1: "फ़ंक्शन f(x)", calcFunc2: "तुलना g(x)", calcNone: "y = 0",
     calcLower: "निम्न a", calcUpper: "उच्च b", calcSigned: "शुद्ध क्षेत्र", calcAbs: "कुल क्षेत्र", calcArc: "चाप की लंबाई",
-    calcNoCurve: "y = f(x) जोड़ें।", copyResult: "कॉपी", copied: "कॉपी हुआ",
+    integralWarning: "सीमाएँ और वक्र जाँचें। अभिसरण की पुष्टि नहीं हुई।", otherTab: "दूसरे टैब में बदलाव हुआ। कौन सा मान सहेजें?", calcNoCurve: "y = f(x) जोड़ें।", copyResult: "कॉपी", copied: "कॉपी हुआ",
     pointRoot: "मूल", pointExt: "चरम", pointInt: "प्रतिच्छेदन", pointTrace: "बिंदु", slope: "f'(x)",
     presetWave: "तरंग व परवलय", presetWaveDesc: "स्लाइडर और प्रतिच्छेदन", presetLissajous: "लिसाजू वक्र", presetLissajousDesc: "प्राचलिक",
     presetRose: "ध्रुवीय गुलाब", presetRoseDesc: "r = a cos(kθ)", presetArea: "वक्रों के बीच क्षेत्र", presetAreaDesc: "∫(f − g)dx",
@@ -2012,7 +2047,7 @@ const UI_TEXT = {
     toggleVisible: "দেখান/লুকান", removeExpr: "সরান", playSlider: "চালান", pauseSlider: "থামান", minLabel: "সর্বনিম্ন", maxLabel: "সর্বোচ্চ", stepLabel: "ধাপ", domainLabel: "সীমা",
     calcTitle: "নির্দিষ্ট সমাকলন", calcEnable: "অঞ্চল রাঙান", calcFunc1: "ফাংশন f(x)", calcFunc2: "তুলনা g(x)", calcNone: "y = 0",
     calcLower: "নিম্ন a", calcUpper: "উচ্চ b", calcSigned: "চিহ্নিত ক্ষেত্রফল", calcAbs: "মোট ক্ষেত্রফল", calcArc: "চাপের দৈর্ঘ্য",
-    calcNoCurve: "y = f(x) যোগ করুন।", copyResult: "কপি", copied: "কপি হয়েছে",
+    integralWarning: "সীমা ও বক্ররেখা দেখুন। অভিসরণ নিশ্চিত নয়।", otherTab: "অন্য ট্যাবে পরিবর্তন হয়েছে। কোন মান রাখবেন?", calcNoCurve: "y = f(x) যোগ করুন।", copyResult: "কপি", copied: "কপি হয়েছে",
     pointRoot: "মূল", pointExt: "চরম", pointInt: "ছেদবিন্দু", pointTrace: "বিন্দু", slope: "f'(x)",
     presetWave: "তরঙ্গ ও পরাবৃত্ত", presetWaveDesc: "স্লাইডার ও ছেদবিন্দু", presetLissajous: "লিসাজু বক্র", presetLissajousDesc: "প্যারামেট্রিক",
     presetRose: "পোলার গোলাপ", presetRoseDesc: "r = a cos(kθ)", presetArea: "বক্রের মধ্যবর্তী ক্ষেত্র", presetAreaDesc: "∫(f − g)dx",
@@ -2038,7 +2073,7 @@ const UI_TEXT = {
     toggleVisible: "Tampilkan/sembunyikan", removeExpr: "Hapus", playSlider: "Putar", pauseSlider: "Jeda", minLabel: "Min", maxLabel: "Maks", stepLabel: "Langkah", domainLabel: "Domain",
     calcTitle: "Integral tentu", calcEnable: "Arsir luas", calcFunc1: "Fungsi f(x)", calcFunc2: "Banding g(x)", calcNone: "y = 0",
     calcLower: "Batas a", calcUpper: "Batas b", calcSigned: "Luas bersih", calcAbs: "Luas total", calcArc: "Panjang busur",
-    calcNoCurve: "Tambahkan fungsi y = f(x).", copyResult: "Salin", copied: "Disalin",
+    integralWarning: "Periksa batas dan kurva. Konvergensi belum dapat dipastikan.", otherTab: "Tab lain mengubah nilai. Pilih nilai yang akan disimpan.", calcNoCurve: "Tambahkan fungsi y = f(x).", copyResult: "Salin", copied: "Disalin",
     pointRoot: "Akar", pointExt: "Ekstrem", pointInt: "Titik potong", pointTrace: "Titik", slope: "f'(x)",
     presetWave: "Gelombang & parabola", presetWaveDesc: "Slider & titik potong", presetLissajous: "Kurva Lissajous", presetLissajousDesc: "Parametrik",
     presetRose: "Mawar polar", presetRoseDesc: "r = a cos(kθ)", presetArea: "Luas antara kurva", presetAreaDesc: "∫(f − g)dx",
@@ -2064,7 +2099,7 @@ const UI_TEXT = {
     toggleVisible: "Hiện/ẩn", removeExpr: "Xóa", playSlider: "Chạy", pauseSlider: "Tạm dừng", minLabel: "Min", maxLabel: "Max", stepLabel: "Bước", domainLabel: "Miền",
     calcTitle: "Tích phân xác định", calcEnable: "Tô diện tích", calcFunc1: "Hàm f(x)", calcFunc2: "So sánh g(x)", calcNone: "y = 0",
     calcLower: "Cận a", calcUpper: "Cận b", calcSigned: "Diện tích đại số", calcAbs: "Tổng diện tích", calcArc: "Độ dài cung",
-    calcNoCurve: "Hãy thêm hàm y = f(x).", copyResult: "Sao chép", copied: "Đã chép",
+    integralWarning: "Kiểm tra cận và đường cong. Chưa xác nhận được hội tụ.", otherTab: "Thẻ khác đã thay đổi. Chọn giá trị cần lưu.", calcNoCurve: "Hãy thêm hàm y = f(x).", copyResult: "Sao chép", copied: "Đã chép",
     pointRoot: "Nghiệm", pointExt: "Cực trị", pointInt: "Giao điểm", pointTrace: "Điểm", slope: "f'(x)",
     presetWave: "Sóng & parabol", presetWaveDesc: "Thanh trượt & giao điểm", presetLissajous: "Đường Lissajous", presetLissajousDesc: "Tham số",
     presetRose: "Hoa cực", presetRoseDesc: "r = a cos(kθ)", presetArea: "Diện tích giữa 2 đường", presetAreaDesc: "∫(f − g)dx",
@@ -2090,7 +2125,7 @@ const UI_TEXT = {
     toggleVisible: "แสดง/ซ่อน", removeExpr: "ลบ", playSlider: "เล่น", pauseSlider: "หยุด", minLabel: "ต่ำสุด", maxLabel: "สูงสุด", stepLabel: "ก้าว", domainLabel: "ช่วง",
     calcTitle: "อินทิกรัลจำกัดเขต", calcEnable: "แรเงาพื้นที่", calcFunc1: "ฟังก์ชัน f(x)", calcFunc2: "เปรียบเทียบ g(x)", calcNone: "y = 0",
     calcLower: "ขอบล่าง a", calcUpper: "ขอบบน b", calcSigned: "พื้นที่สุทธิ", calcAbs: "พื้นที่รวม", calcArc: "ความยาวส่วนโค้ง",
-    calcNoCurve: "เพิ่มฟังก์ชัน y = f(x) ก่อน", copyResult: "คัดลอก", copied: "คัดลอกแล้ว",
+    integralWarning: "ตรวจสอบขอบเขตและกราฟ ยังยืนยันการลู่เข้าไม่ได้", otherTab: "แท็บอื่นแก้ไขแล้ว เลือกค่าที่จะบันทึก", calcNoCurve: "เพิ่มฟังก์ชัน y = f(x) ก่อน", copyResult: "คัดลอก", copied: "คัดลอกแล้ว",
     pointRoot: "ราก", pointExt: "ค่าสุดขีด", pointInt: "จุดตัด", pointTrace: "จุด", slope: "f'(x)",
     presetWave: "คลื่นและพาราโบลา", presetWaveDesc: "แถบเลื่อนและจุดตัด", presetLissajous: "ลิสซาจูส์", presetLissajousDesc: "พาราเมตริก",
     presetRose: "กุหลาบเชิงขั้ว", presetRoseDesc: "r = a cos(kθ)", presetArea: "พื้นที่ระหว่างกราฟ", presetAreaDesc: "∫(f − g)dx",
@@ -3390,45 +3425,46 @@ const GraphMath = (() => {
     const right = simpson(f, m, b);
     if (!Number.isFinite(left) || !Number.isFinite(right)) return NaN;
     const delta = left + right - whole;
-    if (depth <= 0 || Math.abs(delta) <= 15 * eps) {
+    if (Math.abs(delta) <= 15 * eps) {
       return left + right + delta / 15;
     }
+    if (depth <= 0 || m === a || m === b) return NaN;
     return (
       adaptiveSimpson(f, a, m, eps * 0.5, left, depth - 1) +
       adaptiveSimpson(f, m, b, eps * 0.5, right, depth - 1)
     );
   }
 
-  function integrate(f, a, b) {
-    if (!Number.isFinite(a) || !Number.isFinite(b)) return NaN;
-    if (a === b) return 0;
-    const sign = a > b ? -1 : 1;
-    const lo = Math.min(a, b);
-    const hi = Math.max(a, b);
-    const segs = 16;
-    const step = (hi - lo) / segs;
+  function integralResult(f, a, b) {
+    const unresolved = { converged: false, value: NaN };
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return unresolved;
+    if (a === b) return Number.isFinite(f(a)) ? { converged: true, value: 0 } : unresolved;
+    const lo = Math.min(a, b), hi = Math.max(a, b);
+    if (!Number.isFinite(hi - lo)) return unresolved;
+    // Each segment must converge independently. Never average across a pole
+    // or silently replace a non-finite endpoint by nearby finite samples.
+    const bounds = lo < 0 && hi > 0 ? [lo, 0, hi] : [lo, hi];
+    let budget = 50000;
+    const sample = x => --budget < 0 ? NaN : f(x);
     let total = 0;
-    for (let i = 0; i < segs; i++) {
-      const s0 = lo + i * step;
-      const s1 = s0 + step;
-      const w = simpson(f, s0, s1);
-      if (!Number.isFinite(w)) {
-        // Fallback: midpoint composite rule skipping singular point
-        const m = 64;
-        const dx = (s1 - s0) / m;
-        let part = 0;
-        let valid = 0;
-        for (let k = 0; k < m; k++) {
-          const val = f(s0 + (k + 0.5) * dx);
-          if (Number.isFinite(val)) { part += val * dx; valid++; }
-        }
-        if (valid < m * 0.8) return NaN;
+    for (let side = 1; side < bounds.length; side++) {
+      const start = bounds[side - 1], end = bounds[side];
+      let left = start;
+      for (let i = 1; i <= 16; i++) {
+        const right = i === 16 ? end : start + (end - start) * (i / 16);
+        const whole = simpson(sample, left, right);
+        if (!Number.isFinite(whole)) return unresolved;
+        const part = adaptiveSimpson(sample, left, right, 1e-8, whole, 24);
+        if (!Number.isFinite(part)) return unresolved;
         total += part;
-      } else {
-        total += adaptiveSimpson(f, s0, s1, 1e-8, w, 10);
+        left = right;
       }
     }
-    return sign * total;
+    return Number.isFinite(total) ? { converged: true, value: a > b ? -total : total } : unresolved;
+  }
+
+  function integrate(f, a, b) {
+    return integralResult(f, a, b).value;
   }
 
   function formatNumber(n, maxDecimals = 4) {
@@ -3479,7 +3515,7 @@ const GraphMath = (() => {
     findRoots,
     findExtrema,
     findIntersections,
-    integrate,
+    integrate, integralResult,
     formatNumber,
     encodeStateHash,
     decodeStateHash,
@@ -3620,7 +3656,11 @@ if (typeof module !== 'undefined') module.exports = GraphMath;
   if (!['auto', 'light', 'dark'].includes(themeMode)) themeMode = 'auto';
 
   let state = createDefaultState();
-  let nextSeq = 20;
+  let writeGraph;
+  let sharedGraph = false;
+  function newEntryId() {
+    return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2,9);
+  }
   let compiled = []; // parallel compiled info per entry
   let scope = {};    // live numeric parameter scope
   let keyPoints = []; // roots, extrema, intersections in view
@@ -3661,6 +3701,12 @@ if (typeof module !== 'undefined') module.exports = GraphMath;
     };
   }
 
+  function readBound(value) {
+    if (value == null || String(value).trim() === '') return null;
+    const n = Number(value);
+    return Number.isFinite(n) ? n : null;
+  }
+
   function sanitizeState(raw) {
     if (!raw || typeof raw !== 'object') return null;
     const entriesRaw = Array.isArray(raw.entries) ? raw.entries : (Array.isArray(raw.e) ? raw.e : null);
@@ -3670,7 +3716,8 @@ if (typeof module !== 'undefined') module.exports = GraphMath;
       const it = entriesRaw[i];
       if (!it || typeof it !== 'object') continue;
       const text = typeof it.text === 'string' ? it.text : (typeof it.t === 'string' ? it.t : '');
-      const id = (typeof it.id === 'string' && /^[A-Za-z0-9_-]{1,20}$/.test(it.id)) ? it.id : ('e' + (i + 1));
+      let id = (typeof it.id === 'string' && /^[A-Za-z0-9_-]{1,20}$/.test(it.id)) ? it.id : ('e' + (i + 1));
+      if (entries.some(item => item.id === id)) id = newEntryId();
       const colorIdx = Number.isInteger(it.colorIdx) ? Math.abs(it.colorIdx) % CURVE_COLORS.length
         : (Number.isInteger(it.c) ? Math.abs(it.c) % CURVE_COLORS.length : i % CURVE_COLORS.length);
       const entry = {
@@ -3702,8 +3749,8 @@ if (typeof module !== 'undefined') module.exports = GraphMath;
         enabled: Boolean(c.enabled || c.on),
         f1: typeof c.f1 === 'string' ? c.f1 : '',
         f2: typeof c.f2 === 'string' ? c.f2 : '',
-        a: Number.isFinite(Number(c.a)) ? Number(c.a) : 0,
-        b: Number.isFinite(Number(c.b)) ? Number(c.b) : 2
+        a: c.a === undefined ? 0 : readBound(c.a),
+        b: c.b === undefined ? 2 : readBound(c.b)
       }
     };
   }
@@ -3714,13 +3761,18 @@ if (typeof module !== 'undefined') module.exports = GraphMath;
     if (fromHash) {
       const parsed = sanitizeState(fromHash);
       if (parsed) {
-        if (location.protocol !== 'file:') {
-          const clean = new URL(location.href);
-          clean.hash = '';
-          try { history.replaceState(history.state, '', clean.href); } catch {}
-        }
+        // A shared graph has its own session history entry. Never overwrite the personal draft.
+        sharedGraph = true;
+        const clean = new URL(location.href);
+        clean.hash = '';
+        try { history.replaceState({ sharedGraph: parsed }, '', clean.href); } catch {}
         return parsed;
       }
+    }
+    const shared = sanitizeState(history.state?.sharedGraph);
+    if (shared) {
+      sharedGraph = true;
+      return shared;
     }
     // 2. Check browser storage
     const raw = safeGet(STORAGE_KEY);
@@ -3736,8 +3788,145 @@ if (typeof module !== 'undefined') module.exports = GraphMath;
     return createDefaultState();
   }
 
+  function mergeChanges(base, edited, latest, decide) {
+    const equal = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+    function merge(a, b, c, path) {
+      if (equal(a,b) || equal(b,c)) return c;
+      if (equal(a,c)) return b;
+      if ([a,b,c].every(v => v && typeof v === 'object' && !Array.isArray(v))) {
+        const output = { ...c };
+        for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+          if (k === '__proto__') continue;
+          const value = merge(a[k], b[k], c[k], path + '.' + k);
+          if (value === undefined) delete output[k];
+          else output[k] = value;
+        }
+        return output;
+      }
+      if ([a,b,c].every(v => Array.isArray(v) && v.every(r => r && r.id))) {
+        const index = rows => new Map(rows.map(r => [r.id, r]));
+        const old = index(a), local = index(b), result = index(c);
+        for (const id of new Set([...old.keys(), ...local.keys()])) {
+          const row = merge(old.get(id), local.get(id), result.get(id), path + '/' + id);
+          if (row === undefined) result.delete(id);
+          else result.set(id, row);
+        }
+        return [...result.values()];
+      }
+      return decide(path, c, b) ? b : c;
+    }
+    return merge(base, edited, latest, '');
+  }
+
+  function chooseChange(field, other, mine) {
+    const modal = el('storageConflict');
+    el('changeQuestion').textContent = tr('otherTab');
+    const describe = value => {
+      if (value === undefined) return tr('removeExpr');
+      if (value === null || value === '') return '—';
+      if (typeof value === 'object') return value.text || '—';
+      return String(value);
+    };
+    el('keepStored').textContent = '↗  ' + describe(other);
+    el('keepMine').textContent = '✎  ' + describe(mine);
+    modal.returnValue = '';
+    return new Promise(resolve => {
+      modal.addEventListener('close', () => resolve(modal.returnValue === 'mine'), { once: true });
+      modal.showModal();
+    });
+  }
+
+  function makeWriter(key, initial, decode, apply, empty, fits) {
+    let cursor = clone(initial);
+    let pending = 0;
+    let queue = Promise.resolve();
+    let saved = false;
+    try { saved = localStorage.getItem(key) !== null; } catch {}
+    // Different renderer processes can see cached storage even when the
+    // writer lock has changed hands. Detect sibling commits by revision.
+    let last = null;
+    window.addEventListener('storage', reconcile);
+    function reconcile(event) {
+      if (event.key !== key && event.key !== null) return;
+      if (!event.newValue) { last = null; return; }
+      if (!last || event.newValue !== localStorage.getItem(key)) return;
+      if (pending) {
+        setTimeout(() => reconcile(event), 35);
+        return;
+      }
+      try {
+        const incoming = JSON.parse(event.newValue);
+        const own = last;
+        last = null;
+        if (incoming.revision && incoming.revision !== own.id && incoming.parent === own.parent) {
+          writeChange(own.next, own.base);
+        }
+      } catch { /* Ignore malformed records from earlier versions. */ }
+    }
+    function writeChange(value, undoFrom) {
+      const base = undoFrom || cursor;
+      const next = clone(value);
+      cursor = next;
+      pending++;
+      async function commitChange() {
+        let accepted = next;
+        try {
+          // Yield to pending storage notifications before reading the shared record.
+          await new Promise(resolve => setTimeout(resolve, 12));
+          const raw = localStorage.getItem(key);
+          const current = raw ? decode(JSON.parse(raw)) : (saved ? empty() : base);
+          const choices = new Map();
+          for (;;) {
+            let question;
+            accepted = mergeChanges(base, next, current || base, (field, other, mine) => {
+              if (!choices.has(field)) question ??= [field, other, mine];
+              return choices.get(field);
+            });
+            if (!question) break;
+            choices.set(question[0], await chooseChange(...question));
+          }
+          if (!fits(accepted)) {
+            accepted = current || base;
+            showToast(tr('addExpr') + ' ≤ 30');
+          } else {
+            let stored = accepted;
+            if (!Array.isArray(accepted)) {
+              const parent = raw && JSON.parse(raw)?.revision || '';
+              const id = Date.now().toString(36) + Math.random().toString(36).slice(2);
+              last = { parent, id, base, next };
+              stored = { ...accepted, parent, revision: id };
+            }
+            localStorage.setItem(key, JSON.stringify(stored));
+            await new Promise(resolve => setTimeout(resolve, 12));
+            saved = true;
+          }
+        } catch { /* A restricted browser still supports in-memory edits. */ }
+        if (--pending === 0 && JSON.stringify(next) !== JSON.stringify(accepted)) {
+          cursor = clone(accepted);
+          apply(accepted);
+        }
+      }
+      // Serialize edits in one page too, including environments without Web Locks.
+      queue = queue.then(() => navigator.locks?.request
+        ? navigator.locks.request(key, commitChange).catch(() => commitChange())
+        : commitChange());
+    }
+    return writeChange;
+  }
+
   function persistState() {
-    safeSet(STORAGE_KEY, JSON.stringify(state));
+    if (sharedGraph) {
+      try { history.replaceState({ sharedGraph: state }, ''); } catch {}
+    } else writeGraph(state);
+  }
+
+  function applySavedGraph(incoming) {
+    state = incoming;
+    compileAll();
+    renderExpressions();
+    refreshIntegralSelectors();
+    syncCanvasToggles();
+    scheduleRender();
   }
 
   // Expose guards for site.js manual update check
@@ -3964,7 +4153,7 @@ if (typeof module !== 'undefined') module.exports = GraphMath;
 
     // Definite Integral Shaded Region (under curves)
     const { f1, f2, f1Entry } = getIntegralFuncs();
-    if (state.calc.enabled && f1 && Number.isFinite(state.calc.a) && Number.isFinite(state.calc.b)) {
+    if (state.calc.enabled && Number.isFinite(currentCalcValues.signed) && f1 && Number.isFinite(state.calc.a) && Number.isFinite(state.calc.b)) {
       const a = state.calc.a;
       const b = state.calc.b;
       const lo = Math.min(a, b);
@@ -4221,6 +4410,7 @@ if (typeof module !== 'undefined') module.exports = GraphMath;
       .filter(x => x.comp && x.comp.kind === 'explicit' && !x.comp.error);
 
     if (!explicits.length) {
+      clearIntegral(false);
       calcEmptyMsg.hidden = false;
       calcResultsEl.hidden = true;
       calcFunc1El.replaceChildren();
@@ -4261,22 +4451,26 @@ if (typeof module !== 'undefined') module.exports = GraphMath;
     computeIntegralReadouts();
   }
 
+  function clearIntegral(warn) {
+    currentCalcValues = { signed: NaN, abs: NaN, arc: NaN };
+    for (const node of [calcSignedVal, calcAbsVal, calcArcVal]) node.textContent = '—';
+    for (const id of ['copySignedBtn','copyAbsBtn','copyArcBtn']) el(id).disabled = true;
+    el('integralWarning').hidden = !warn;
+  }
+
   function computeIntegralReadouts() {
     const { f1, f2 } = getIntegralFuncs();
     const isDeg = state.angleUnit === 'deg';
-    const a = Number(state.calc.a);
-    const b = Number(state.calc.b);
-    if (!f1 || !Number.isFinite(a) || !Number.isFinite(b)) {
-      currentCalcValues = { signed: NaN, abs: NaN, arc: NaN };
-      calcSignedVal.textContent = '—';
-      calcAbsVal.textContent = '—';
-      calcArcVal.textContent = '—';
-      return;
-    }
+    const { a, b } = state.calc;
+    if (!f1 || !Number.isFinite(a) || !Number.isFinite(b)) return clearIntegral(Boolean(f1));
     const diff = x => f1.evalAt(x, scope, isDeg) - (f2 ? f2.evalAt(x, scope, isDeg) : 0);
     const absDiff = x => Math.abs(diff(x));
-    const signed = GraphMath.integrate(diff, a, b);
-    const absArea = GraphMath.integrate(absDiff, Math.min(a, b), Math.max(a, b));
+    const area = GraphMath.integralResult(diff, a, b);
+    if (!area.converged) return clearIntegral(true);
+    const total = GraphMath.integralResult(absDiff, Math.min(a, b), Math.max(a, b));
+    if (!total.converged) return clearIntegral(true);
+    const signed = area.value, absArea = total.value;
+    el('copySignedBtn').disabled = el('copyAbsBtn').disabled = false;
     let arc = NaN;
     if (!f2) {
       const arcFn = x => {
@@ -4288,6 +4482,8 @@ if (typeof module !== 'undefined') module.exports = GraphMath;
     } else {
       calcArcRow.hidden = true;
     }
+    el('copyArcBtn').disabled = !Number.isFinite(arc);
+    el('integralWarning').hidden = true;
     currentCalcValues = { signed, abs: absArea, arc };
     calcSignedVal.textContent = GraphMath.formatNumber(signed, 5);
     calcAbsVal.textContent = GraphMath.formatNumber(absArea, 5);
@@ -4300,7 +4496,7 @@ if (typeof module !== 'undefined') module.exports = GraphMath;
     const exists = state.entries.some((e, i) => compiled[i]?.kind === 'slider' && compiled[i]?.name === paramName);
     if (!exists && state.entries.length < 24) {
       state.entries.push({
-        id: 'e' + (nextSeq++),
+        id: newEntryId(),
         text: `${paramName} = 1`,
         visible: true,
         colorIdx: state.entries.length % CURVE_COLORS.length,
@@ -4432,7 +4628,7 @@ if (typeof module !== 'undefined') module.exports = GraphMath;
         playingIds.delete(entry.id);
         state.entries = state.entries.filter(x => x.id !== entry.id);
         if (!state.entries.length) {
-          state.entries.push({ id: 'e' + (nextSeq++), text: '', visible: true, colorIdx: 0 });
+          state.entries.push({ id: newEntryId(), text: '', visible: true, colorIdx: 0 });
         }
         dirtyFlag = true;
         compileAll();
@@ -4440,11 +4636,12 @@ if (typeof module !== 'undefined') module.exports = GraphMath;
         refreshIntegralSelectors();
         persistState();
         scheduleRender();
+        const removed = clone(state);
         showToast(tr('clearConfirm'), {
           duration: 3800,
           undoLabel: tr('undo'),
           onUndo: () => {
-            state = snapshot;
+            state = mergeChanges(removed, snapshot, state, () => false);
             compileAll();
             renderExpressions();
             refreshIntegralSelectors();
@@ -4749,7 +4946,7 @@ if (typeof module !== 'undefined') module.exports = GraphMath;
   }
 
   function hitIntegralHandle(pt) {
-    if (!state.calc.enabled) return null;
+    if (!state.calc.enabled || !Number.isFinite(currentCalcValues.signed)) return null;
     const { f1 } = getIntegralFuncs();
     if (!f1) return null;
     const oy = worldToScreenY(0);
@@ -4954,7 +5151,7 @@ if (typeof module !== 'undefined') module.exports = GraphMath;
   async function shareGraph() {
     const compact = {
       e: state.entries.map(en => {
-        const item = { t: en.text, v: en.visible ? 1 : 0, c: en.colorIdx };
+        const item = { id: en.id, t: en.text, v: en.visible ? 1 : 0, c: en.colorIdx };
         if (Number.isFinite(en.min)) item.min = en.min;
         if (Number.isFinite(en.max)) item.max = en.max;
         if (Number.isFinite(en.step)) item.step = en.step;
@@ -5157,12 +5354,13 @@ if (typeof module !== 'undefined') module.exports = GraphMath;
   el('tabPresets').onclick = () => switchTab('presets');
 
   el('addExprBtn').onclick = () => {
+    if (state.entries.length >= 30) return showToast(tr('addExpr') + ' ≤ 30');
     const usedColors = state.entries.map(e => e.colorIdx);
     let nextColor = state.entries.length % CURVE_COLORS.length;
     for (let c = 0; c < CURVE_COLORS.length; c++) {
       if (!usedColors.includes(c)) { nextColor = c; break; }
     }
-    const id = 'e' + (nextSeq++);
+    const id = newEntryId();
     state.entries.push({ id, text: '', visible: true, colorIdx: nextColor });
     dirtyFlag = true;
     compileAll();
@@ -5182,7 +5380,7 @@ if (typeof module !== 'undefined') module.exports = GraphMath;
     undoSnapshot = clone(state);
     playingIds.clear();
     selectedPoint = null;
-    state.entries = [{ id: 'e' + (nextSeq++), text: '', visible: true, colorIdx: 0 }];
+    state.entries = [{ id: newEntryId(), text: '', visible: true, colorIdx: 0 }];
     state.calc.enabled = false;
     dirtyFlag = true;
     compileAll();
@@ -5190,12 +5388,13 @@ if (typeof module !== 'undefined') module.exports = GraphMath;
     refreshIntegralSelectors();
     persistState();
     scheduleRender();
+    const cleared = clone(state);
     showToast(tr('clearConfirm'), {
       duration: 4200,
       undoLabel: tr('undo'),
       onUndo: () => {
         if (!undoSnapshot) return;
-        state = undoSnapshot;
+        state = mergeChanges(cleared, undoSnapshot, state, () => false);
         undoSnapshot = null;
         compileAll();
         renderExpressions();
@@ -5236,30 +5435,20 @@ if (typeof module !== 'undefined') module.exports = GraphMath;
     persistState();
     scheduleRender();
   };
-  calcAEl.oninput = () => {
-    const v = Number(calcAEl.value);
-    if (Number.isFinite(v)) {
-      state.calc.a = v;
+  for (const [input,key] of [[calcAEl,'a'],[calcBEl,'b']]) {
+    input.oninput = () => {
+      state.calc[key] = readBound(input.value);
       computeIntegralReadouts();
       persistState();
       scheduleRender();
-    }
-  };
-  calcBEl.oninput = () => {
-    const v = Number(calcBEl.value);
-    if (Number.isFinite(v)) {
-      state.calc.b = v;
-      computeIntegralReadouts();
-      persistState();
-      scheduleRender();
-    }
-  };
+    };
+  }
   el('calcSwapBtn').onclick = () => {
     const tmp = state.calc.a;
     state.calc.a = state.calc.b;
     state.calc.b = tmp;
-    calcAEl.value = String(state.calc.a);
-    calcBEl.value = String(state.calc.b);
+    calcAEl.value = String(state.calc.a ?? '');
+    calcBEl.value = String(state.calc.b ?? '');
     computeIntegralReadouts();
     persistState();
     scheduleRender();
@@ -5336,9 +5525,9 @@ if (typeof module !== 'undefined') module.exports = GraphMath;
       duration: 10000,
       undoLabel: tr('resetApp'),
       onUndo: () => {
-        safeRemove(STORAGE_KEY);
         playingIds.clear();
         state = createDefaultState();
+        persistState();
         compileAll();
         renderExpressions();
         refreshIntegralSelectors();
@@ -5360,14 +5549,12 @@ if (typeof module !== 'undefined') module.exports = GraphMath;
 
   // Boot
   state = loadInitialState();
-  for (const e of state.entries) {
-    const m = /^e(\d+)$/.exec(e.id);
-    if (m) nextSeq = Math.max(nextSeq, Number(m[1]) + 1);
-  }
   compileAll();
   buildKeypad();
   applyTheme();
   translate();
+  if (!sharedGraph) writeGraph = makeWriter(STORAGE_KEY, state, sanitizeState, applySavedGraph,
+    createDefaultState, value => value.entries.length <= 30);
   resizeCanvas();
 })();
 </script>
