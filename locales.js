@@ -95,7 +95,8 @@ const UI_TEXT = {
     angleToggle: "Switch radians or degrees",
     viewMoreApps: "View more apps by TaiOne ↗",
     copyPoint: "Tap to copy coordinates",
-    swapBounds: "Swap a ↔ b"
+    swapBounds: "Swap a ↔ b",
+    shareApp: "Share this app"
   },
   "zh-TW": {
     appName: "函數繪圖機",
@@ -191,7 +192,8 @@ const UI_TEXT = {
     angleToggle: "切換弧度或角度",
     viewMoreApps: "查看 TaiOne 的其他應用程式 ↗",
     copyPoint: "點此複製座標",
-    swapBounds: "對調 a ↔ b"
+    swapBounds: "對調 a ↔ b",
+    shareApp: "分享這個 App"
   },
   "zh-CN": {
     appName: "函数绘图仪",
@@ -287,7 +289,8 @@ const UI_TEXT = {
     angleToggle: "切换弧度或角度",
     viewMoreApps: "查看 TaiOne 的其他应用 ↗",
     copyPoint: "点击复制坐标",
-    swapBounds: "交换 a ↔ b"
+    swapBounds: "交换 a ↔ b",
+    shareApp: "分享这个 App"
   },
   ja: {
     appName: "関数グラフ電卓", share: "共有", shareDone: "リンクと要約をコピーしました", shareSummaryTitle: "関数グラフ電卓",
@@ -313,7 +316,8 @@ const UI_TEXT = {
     errEmpty: "式を入力してください", errParen: "括弧を確認してください", errSyntax: "構文エラーです", errUnexpectedChar: "無効な文字です",
     errInvalidNum: "無効な数値です", errFnArgs: "関数の引数を確認してください", errSelfRef: "自己参照はできません", errLHS: "y=、r=、または単一文字の係数を使用してください",
     fatalError: "エラーが発生しました。再読み込みするかリセットしてください。", resetApp: "リセットして再読込", deg: "DEG", rad: "RAD",
-    angleToggle: "角度単位の切替", viewMoreApps: "TaiOne の他のアプリを見る ↗", copyPoint: "座標をコピー", swapBounds: "a ↔ b 入替"
+    angleToggle: "角度単位の切替", viewMoreApps: "TaiOne の他のアプリを見る ↗", copyPoint: "座標をコピー", swapBounds: "a ↔ b 入替",
+    shareApp: "このアプリを共有"
   },
   ko: {
     appName: "함수 그래프 계산기", share: "공유", shareDone: "링크와 요약 복사됨", shareSummaryTitle: "함수 그래프 계산기",
@@ -339,7 +343,8 @@ const UI_TEXT = {
     errEmpty: "수식을 입력하세요", errParen: "괄호를 확인하세요", errSyntax: "구문 오류", errUnexpectedChar: "알 수 없는 기호",
     errInvalidNum: "잘못된 숫자", errFnArgs: "함수 인수를 확인하세요", errSelfRef: "자기 참조 불가", errLHS: "y=, r= 또는 단일 변수 사용",
     fatalError: "오류가 발생했습니다.", resetApp: "초기화 후 다시 로드", deg: "DEG", rad: "RAD",
-    angleToggle: "각도 단위 전환", viewMoreApps: "TaiOne의 다른 앱 보기 ↗", copyPoint: "좌표 복사", swapBounds: "a ↔ b 바꾸기"
+    angleToggle: "각도 단위 전환", viewMoreApps: "TaiOne의 다른 앱 보기 ↗", copyPoint: "좌표 복사", swapBounds: "a ↔ b 바꾸기",
+    shareApp: "이 앱 공유하기"
   },
   es: {
     appName: "Calculadora gráfica", share: "Compartir", shareDone: "Resumen y enlace copiados", shareSummaryTitle: "Calculadora gráfica",
@@ -365,7 +370,8 @@ const UI_TEXT = {
     errEmpty: "Escribe una expresión", errParen: "Revisa paréntesis", errSyntax: "Error de sintaxis", errUnexpectedChar: "Símbolo inválido",
     errInvalidNum: "Número inválido", errFnArgs: "Revisa argumentos", errSelfRef: "Autorreferencia", errLHS: "Usa y=, r= o una letra",
     fatalError: "Ocurrió un error.", resetApp: "Restablecer", deg: "DEG", rad: "RAD",
-    angleToggle: "Radianes o grados", viewMoreApps: "Ver más apps de TaiOne ↗", copyPoint: "Copiar coordenadas", swapBounds: "Invertir a ↔ b"
+    angleToggle: "Radianes o grados", viewMoreApps: "Ver más apps de TaiOne ↗", copyPoint: "Copiar coordenadas", swapBounds: "Invertir a ↔ b",
+    shareApp: "Compartir esta app"
   },
   pt: {
     appName: "Calculadora gráfica", share: "Compartilhar", shareDone: "Link e resumo copiados", shareSummaryTitle: "Calculadora gráfica",
@@ -391,7 +397,8 @@ const UI_TEXT = {
     errEmpty: "Digite uma expressão", errParen: "Verifique parênteses", errSyntax: "Erro de sintaxe", errUnexpectedChar: "Símbolo inválido",
     errInvalidNum: "Número inválido", errFnArgs: "Verifique argumentos", errSelfRef: "Autorreferência", errLHS: "Use y=, r= ou uma letra",
     fatalError: "Algo deu errado.", resetApp: "Redefinir", deg: "DEG", rad: "RAD",
-    angleToggle: "Radianos ou graus", viewMoreApps: "Ver mais apps de TaiOne ↗", copyPoint: "Copiar ponto", swapBounds: "Trocar a ↔ b"
+    angleToggle: "Radianos ou graus", viewMoreApps: "Ver mais apps de TaiOne ↗", copyPoint: "Copiar ponto", swapBounds: "Trocar a ↔ b",
+    shareApp: "Compartilhar este app"
   },
   fr: {
     appName: "Calculatrice graphique", share: "Partager", shareDone: "Résumé et lien copiés", shareSummaryTitle: "Calculatrice graphique",
@@ -417,7 +424,8 @@ const UI_TEXT = {
     errEmpty: "Saisissez une expression", errParen: "Parenthèses", errSyntax: "Syntaxe invalide", errUnexpectedChar: "Caractère invalide",
     errInvalidNum: "Nombre invalide", errFnArgs: "Arguments invalides", errSelfRef: "Auto-référence", errLHS: "Utilisez y=, r= ou une lettre",
     fatalError: "Une erreur est survenue.", resetApp: "Réinitialiser", deg: "DEG", rad: "RAD",
-    angleToggle: "Radians ou degrés", viewMoreApps: "Plus d'apps TaiOne ↗", copyPoint: "Copier le point", swapBounds: "Inverser a ↔ b"
+    angleToggle: "Radians ou degrés", viewMoreApps: "Plus d'apps TaiOne ↗", copyPoint: "Copier le point", swapBounds: "Inverser a ↔ b",
+    shareApp: "Partager cette app"
   },
   de: {
     appName: "Grafikrechner", share: "Teilen", shareDone: "Link und Zusammenfassung kopiert", shareSummaryTitle: "Grafikrechner",
@@ -443,7 +451,8 @@ const UI_TEXT = {
     errEmpty: "Ausdruck eingeben", errParen: "Klammern prüfen", errSyntax: "Syntaxfehler", errUnexpectedChar: "Ungültiges Zeichen",
     errInvalidNum: "Ungültige Zahl", errFnArgs: "Argumente prüfen", errSelfRef: "Selbstbezug", errLHS: "y=, r= oder Buchstabe",
     fatalError: "Ein Fehler ist aufgetreten.", resetApp: "Zurücksetzen", deg: "DEG", rad: "RAD",
-    angleToggle: "Winkelmaß wechseln", viewMoreApps: "Weitere Apps von TaiOne ↗", copyPoint: "Kopieren", swapBounds: "a ↔ b tauschen"
+    angleToggle: "Winkelmaß wechseln", viewMoreApps: "Weitere Apps von TaiOne ↗", copyPoint: "Kopieren", swapBounds: "a ↔ b tauschen",
+    shareApp: "Diese App teilen"
   },
   it: {
     appName: "Calcolatrice grafica", share: "Condividi", shareDone: "Link e riepilogo copiati", shareSummaryTitle: "Calcolatrice grafica",
@@ -469,7 +478,8 @@ const UI_TEXT = {
     errEmpty: "Inserisci un'espressione", errParen: "Parentesi", errSyntax: "Sintassi errata", errUnexpectedChar: "Simbolo non valido",
     errInvalidNum: "Numero non valido", errFnArgs: "Argomenti non validi", errSelfRef: "Auto-riferimento", errLHS: "Usa y=, r= o una lettera",
     fatalError: "Si è verificato un errore.", resetApp: "Reimposta", deg: "DEG", rad: "RAD",
-    angleToggle: "Radianti o gradi", viewMoreApps: "Altre app di TaiOne ↗", copyPoint: "Copia punto", swapBounds: "Scambia a ↔ b"
+    angleToggle: "Radianti o gradi", viewMoreApps: "Altre app di TaiOne ↗", copyPoint: "Copia punto", swapBounds: "Scambia a ↔ b",
+    shareApp: "Condividi questa app"
   },
   ru: {
     appName: "Графический калькулятор", share: "Поделиться", shareDone: "Ссылка скопирована", shareSummaryTitle: "Графический калькулятор",
@@ -495,7 +505,8 @@ const UI_TEXT = {
     errEmpty: "Введите формулу", errParen: "Проверьте скобки", errSyntax: "Ошибка синтаксиса", errUnexpectedChar: "Неизвестный символ",
     errInvalidNum: "Неверное число", errFnArgs: "Проверьте аргументы", errSelfRef: "Самоссылка", errLHS: "Используйте y=, r= или букву",
     fatalError: "Произошла ошибка.", resetApp: "Сбросить", deg: "DEG", rad: "RAD",
-    angleToggle: "Радианы или градусы", viewMoreApps: "Другие приложения TaiOne ↗", copyPoint: "Копировать точку", swapBounds: "Поменять a ↔ b"
+    angleToggle: "Радианы или градусы", viewMoreApps: "Другие приложения TaiOne ↗", copyPoint: "Копировать точку", swapBounds: "Поменять a ↔ b",
+    shareApp: "Поделиться приложением"
   },
   tr: {
     appName: "Grafik Hesaplayıcı", share: "Paylaş", shareDone: "Bağlantı kopyalandı", shareSummaryTitle: "Grafik Hesaplayıcı",
@@ -521,7 +532,8 @@ const UI_TEXT = {
     errEmpty: "İfade girin", errParen: "Parantez hatası", errSyntax: "Sözdizimi hatası", errUnexpectedChar: "Geçersiz sembol",
     errInvalidNum: "Geçersiz sayı", errFnArgs: "Argümanları kontrol edin", errSelfRef: "Öz başvuru", errLHS: "y=, r= veya tek harf",
     fatalError: "Bir hata oluştu.", resetApp: "Sıfırla", deg: "DEG", rad: "RAD",
-    angleToggle: "Radyan/derece", viewMoreApps: "TaiOne uygulamaları ↗", copyPoint: "Koordinat kopyala", swapBounds: "a ↔ b değiştir"
+    angleToggle: "Radyan/derece", viewMoreApps: "TaiOne uygulamaları ↗", copyPoint: "Koordinat kopyala", swapBounds: "a ↔ b değiştir",
+    shareApp: "Bu uygulamayı paylaş"
   },
   ar: {
     appName: "آلة رسم الدوال", share: "مشاركة", shareDone: "تم نسخ الرابط والملخص", shareSummaryTitle: "آلة رسم الدوال",
@@ -547,7 +559,8 @@ const UI_TEXT = {
     errEmpty: "أدخل معادلة", errParen: "تحقق من الأقواس", errSyntax: "خطأ في الصيغة", errUnexpectedChar: "رمز غير معروف",
     errInvalidNum: "رقم غير صالح", errFnArgs: "تحقق من المعاملات", errSelfRef: "مرجع ذاتي", errLHS: "استخدم y= أو r= أو حرفاً",
     fatalError: "حدث خطأ.", resetApp: "إعادة تعيين", deg: "DEG", rad: "RAD",
-    angleToggle: "راديان / درجات", viewMoreApps: "المزيد من تطبيقات TaiOne ↗", copyPoint: "نسخ الإحداثيات", swapBounds: "تبديل a ↔ b"
+    angleToggle: "راديان / درجات", viewMoreApps: "المزيد من تطبيقات TaiOne ↗", copyPoint: "نسخ الإحداثيات", swapBounds: "تبديل a ↔ b",
+    shareApp: "شارك هذا التطبيق"
   },
   hi: {
     appName: "ग्राफ़ कैलकुलेटर", share: "साझा करें", shareDone: "लिंक कॉपी हुआ", shareSummaryTitle: "ग्राफ़ कैलकुलेटर",
@@ -573,7 +586,8 @@ const UI_TEXT = {
     errEmpty: "समीकरण दर्ज करें", errParen: "कोष्ठक जाँचें", errSyntax: "वाक्य त्रुटि", errUnexpectedChar: "अमान्य चिह्न",
     errInvalidNum: "अमान्य संख्या", errFnArgs: "तर्क जाँचें", errSelfRef: "स्व-संदर्भ", errLHS: "y=, r= या अक्षर उपयोग करें",
     fatalError: "त्रुटि हुई।", resetApp: "रीसेट करें", deg: "DEG", rad: "RAD",
-    angleToggle: "रेडियन/डिग्री", viewMoreApps: "TaiOne के अन्य ऐप ↗", copyPoint: "निर्देशांक कॉपी", swapBounds: "a ↔ b बदलें"
+    angleToggle: "रेडियन/डिग्री", viewMoreApps: "TaiOne के अन्य ऐप ↗", copyPoint: "निर्देशांक कॉपी", swapBounds: "a ↔ b बदलें",
+    shareApp: "यह ऐप शेयर करें"
   },
   bn: {
     appName: "গ্রাফ ক্যালকুলেটর", share: "শেয়ার", shareDone: "লিঙ্ক কপি হয়েছে", shareSummaryTitle: "গ্রাফ ক্যালকুলেটর",
@@ -599,7 +613,8 @@ const UI_TEXT = {
     errEmpty: "সমীকরণ দিন", errParen: "বন্ধনী যাচাই করুন", errSyntax: "সিনট্যাক্স ত্রুটি", errUnexpectedChar: "অবৈধ চিহ্ন",
     errInvalidNum: "অবৈধ সংখ্যা", errFnArgs: "আর্গুমেন্ট যাচাই করুন", errSelfRef: "স্ব-রেফারেন্স", errLHS: "y=, r= বা অক্ষর",
     fatalError: "ত্রুটি ঘটেছে।", resetApp: "রিসেট করুন", deg: "DEG", rad: "RAD",
-    angleToggle: "রেডিয়ান/ডিগ্রি", viewMoreApps: "TaiOne-এর আরও অ্যাপ ↗", copyPoint: "বিন্দু কপি", swapBounds: "a ↔ b অদলবদল"
+    angleToggle: "রেডিয়ান/ডিগ্রি", viewMoreApps: "TaiOne-এর আরও অ্যাপ ↗", copyPoint: "বিন্দু কপি", swapBounds: "a ↔ b অদলবদল",
+    shareApp: "এই অ্যাপটি শেয়ার করুন"
   },
   id: {
     appName: "Kalkulator Grafik", share: "Bagikan", shareDone: "Tautan disalin", shareSummaryTitle: "Kalkulator Grafik",
@@ -625,7 +640,8 @@ const UI_TEXT = {
     errEmpty: "Masukkan rumus", errParen: "Periksa tanda kurung", errSyntax: "Kesalahan sintaks", errUnexpectedChar: "Simbol tidak valid",
     errInvalidNum: "Angka tidak valid", errFnArgs: "Periksa argumen", errSelfRef: "Referensi diri", errLHS: "Gunakan y=, r=, atau huruf",
     fatalError: "Terjadi kesalahan.", resetApp: "Reset", deg: "DEG", rad: "RAD",
-    angleToggle: "Radian/derajat", viewMoreApps: "Aplikasi TaiOne lainnya ↗", copyPoint: "Salin koordinat", swapBounds: "Tukar a ↔ b"
+    angleToggle: "Radian/derajat", viewMoreApps: "Aplikasi TaiOne lainnya ↗", copyPoint: "Salin koordinat", swapBounds: "Tukar a ↔ b",
+    shareApp: "Bagikan aplikasi ini"
   },
   vi: {
     appName: "Máy vẽ đồ thị", share: "Chia sẻ", shareDone: "Đã sao chép liên kết", shareSummaryTitle: "Máy vẽ đồ thị",
@@ -651,7 +667,8 @@ const UI_TEXT = {
     errEmpty: "Nhập biểu thức", errParen: "Kiểm tra dấu ngoặc", errSyntax: "Lỗi cú pháp", errUnexpectedChar: "Ký tự lạ",
     errInvalidNum: "Số không hợp lệ", errFnArgs: "Kiểm tra đối số", errSelfRef: "Tự tham chiếu", errLHS: "Dùng y=, r= hoặc chữ cái",
     fatalError: "Đã xảy ra lỗi.", resetApp: "Đặt lại", deg: "DEG", rad: "RAD",
-    angleToggle: "Radian/độ", viewMoreApps: "Ứng dụng khác của TaiOne ↗", copyPoint: "Chép tọa độ", swapBounds: "Đổi a ↔ b"
+    angleToggle: "Radian/độ", viewMoreApps: "Ứng dụng khác của TaiOne ↗", copyPoint: "Chép tọa độ", swapBounds: "Đổi a ↔ b",
+    shareApp: "Chia sẻ ứng dụng này"
   },
   th: {
     appName: "เครื่องคิดเลขกราฟ", share: "แชร์", shareDone: "คัดลอกลิงก์แล้ว", shareSummaryTitle: "เครื่องคิดเลขกราฟ",
@@ -677,7 +694,8 @@ const UI_TEXT = {
     errEmpty: "ป้อนสมการ", errParen: "ตรวจสอบวงเล็บ", errSyntax: "รูปแบบผิด", errUnexpectedChar: "สัญลักษณ์ไม่ถูกต้อง",
     errInvalidNum: "ตัวเลขไม่ถูกต้อง", errFnArgs: "ตรวจอาร์กิวเมนต์", errSelfRef: "อ้างอิงตัวเอง", errLHS: "ใช้ y=, r= หรือตัวอักษร",
     fatalError: "เกิดข้อผิดพลาด", resetApp: "รีเซ็ต", deg: "DEG", rad: "RAD",
-    angleToggle: "เรเดียน/องศา", viewMoreApps: "แอปอื่นของ TaiOne ↗", copyPoint: "คัดลอกพิกัด", swapBounds: "สลับ a ↔ b"
+    angleToggle: "เรเดียน/องศา", viewMoreApps: "แอปอื่นของ TaiOne ↗", copyPoint: "คัดลอกพิกัด", swapBounds: "สลับ a ↔ b",
+    shareApp: "แชร์แอปนี้"
   }
 };
 
@@ -711,7 +729,8 @@ const BASE_MESSAGES = {
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -742,7 +761,8 @@ const BASE_MESSAGES = {
     "checking": "檢查中…",
     "latest": "已是最新版。",
     "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -773,7 +793,8 @@ const BASE_MESSAGES = {
     "checking": "检查中…",
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "name": "日本語",
@@ -804,7 +825,8 @@ const BASE_MESSAGES = {
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
     "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "name": "한국어",
@@ -835,7 +857,8 @@ const BASE_MESSAGES = {
     "checking": "확인 중…",
     "latest": "최신 버전입니다.",
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "name": "Español",
@@ -866,7 +889,8 @@ const BASE_MESSAGES = {
     "checking": "Buscando…",
     "latest": "Ya tienes la última versión.",
     "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "name": "Português",
@@ -897,7 +921,8 @@ const BASE_MESSAGES = {
     "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "name": "Français",
@@ -928,7 +953,8 @@ const BASE_MESSAGES = {
     "checking": "Vérification…",
     "latest": "La version est à jour.",
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "name": "Deutsch",
@@ -959,7 +985,8 @@ const BASE_MESSAGES = {
     "checking": "Suche läuft…",
     "latest": "Die Version ist aktuell.",
     "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "name": "Italiano",
@@ -990,7 +1017,8 @@ const BASE_MESSAGES = {
     "checking": "Verifica in corso…",
     "latest": "Hai già la versione più recente.",
     "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "name": "Русский",
@@ -1021,7 +1049,8 @@ const BASE_MESSAGES = {
     "checking": "Проверка…",
     "latest": "У вас последняя версия.",
     "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "name": "Türkçe",
@@ -1052,7 +1081,8 @@ const BASE_MESSAGES = {
     "checking": "Kontrol ediliyor…",
     "latest": "Sürüm güncel.",
     "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "name": "العربية",
@@ -1083,7 +1113,8 @@ const BASE_MESSAGES = {
     "checking": "جارٍ التحقّق…",
     "latest": "لديك أحدث إصدار.",
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1114,7 +1145,8 @@ const BASE_MESSAGES = {
     "checking": "जाँच जारी है…",
     "latest": "आपके पास नवीनतम संस्करण है।",
     "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1145,7 +1177,8 @@ const BASE_MESSAGES = {
     "checking": "যাচাই চলছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
     "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1176,7 +1209,8 @@ const BASE_MESSAGES = {
     "checking": "Memeriksa…",
     "latest": "Versi sudah terbaru.",
     "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1207,7 +1241,8 @@ const BASE_MESSAGES = {
     "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng phiên bản mới nhất.",
     "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "name": "ไทย",
@@ -1238,7 +1273,8 @@ const BASE_MESSAGES = {
     "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
